@@ -356,7 +356,10 @@ class Booking extends View {
 					)
 				);
 			}
-			$location  = reset( $location );
+			$location = reset( $location );
+			if ( ! $location ) {
+				throw new Exception( 'No location found for this item.' );
+			}
 			$timeframe = Timeframe::getBookable(
 				[ $location->ID ],
 				[ $itemID ],
@@ -365,6 +368,14 @@ class Booking extends View {
 			);
 			/** @var \CommonsBooking\Model\Timeframe $timeframe */
 			$timeframe = reset( $timeframe );
+
+			wp_send_json(
+				array(
+					'success'     => true,
+					'locationID'  => $location->ID,
+					'fullDay'     => $timeframe->isFullDay(),
+				)
+			);
 		} catch ( Exception $e ) {
 			// This won't be displayed anywhere
 			wp_send_json_error(
@@ -373,13 +384,6 @@ class Booking extends View {
 				)
 			);
 		}
-		wp_send_json(
-			array(
-				'success'     => true,
-				'locationID'  => $location->ID,
-				'fullDay'     => $timeframe->isFullDay(),
-			)
-		);
 	}
 
 	/**
