@@ -3,7 +3,7 @@
 /**
  * Plugin Name:         Commons Booking
  * Version:             2.11.4
- * Requires at least:   5.2
+ * Requires at least:   5.9
  * Requires PHP:        8.1
  * Plugin URI:          https://commonsbooking.org
  * Description:         A WordPress plugin for the management and booking of common goods.
