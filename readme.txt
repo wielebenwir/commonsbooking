@@ -4,7 +4,7 @@ Donate link: https://www.wielebenwir.de/verein/unterstutzen
 Tags: booking, calendar, sharing, commoning, open-source
 Requires at least: 5.9
 Tested up to: 7.1
-Stable Tag: 2.11.3
+Stable Tag: 2.11.4
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -80,6 +80,12 @@ CommonsBooking was developed for the ["Commons Cargobike" movement](http://commo
 4. User bookings list
 
 ## Changelog
+
+### 2.11.4 (01.12.2026)
+SECURITY FIX: AJAX actions only meant for admins were available to all logged in users
+FIXED: Restrictions cannot cancel bookings in the past anymore
+FIXED: Restriction listing was not possible for cb_manager
+
 
 ### 2.11.3 (12.10.2026)
 ENHANCED: Will not check for unconfirmed bookings anymore if booker is admin / CB-Manager
