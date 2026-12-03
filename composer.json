@@ -8,10 +8,13 @@
   "prefer-stable": true,
   "minimum-stability": "dev",
   "config": {
-    "platform-check": false,
+    "sort-packages": true,
+    "platform": {
+      "php": "8.2"
+    },
     "allow-plugins": {
-      "php-http/discovery": true,
       "dealerdirect/phpcodesniffer-composer-installer": true,
+      "php-http/discovery": true,
       "phpstan/extension-installer": true
     }
   },
