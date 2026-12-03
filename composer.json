@@ -8,10 +8,13 @@
   "prefer-stable": true,
   "minimum-stability": "dev",
   "config": {
-    "platform-check": false,
+    "sort-packages": true,
+    "platform": {
+      "php": "8.2"
+    },
     "allow-plugins": {
-      "php-http/discovery": true,
       "dealerdirect/phpcodesniffer-composer-installer": true,
+      "php-http/discovery": true,
       "phpstan/extension-installer": true
     }
   },
@@ -38,7 +41,7 @@
 
   ],
   "require": {
-    "php": ">=8.1",
+    "php": ">=8.2",
     "cmb2/cmb2": "^2.10.1",
     "mustardbees/cmb-field-select2": "^3.0.6",
     "geocoder-php/nominatim-provider": "^5.7",
