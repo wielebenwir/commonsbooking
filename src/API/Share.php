@@ -4,26 +4,15 @@
 namespace CommonsBooking\API;
 
 /**
- * Defines an remote api consumer, where data is pushed to.
- * GBFS feed updates can be send via push actions to remote api consumers.
+ * Defines a remote API consumer, where data is pushed to.
+ * GBFS feed updates can be sent via push actions to remote API consumers.
  *
- * @see user documentation for details regarding configuration https://commonsbooking.org/documentation/api/commonsbooking-api
- * @see the openTripPlanner docs for 'push updates' https://docs.opentripplanner.org/en/v2.2.0/UpdaterConfig/#configuring-real-time-updaters
+ * @link https://commonsbooking.org/documentation/api/commonsbooking-api User documentation regarding configuration.
+ * @link https://docs.opentripplanner.org/en/v2.2.0/UpdaterConfig/#configuring-real-time-updaters OpenTripPlanner docs for 'push updates'.
  */
-class Share {
-
-	private string $name;
+readonly class Share {
 
 	private bool $enabled;
-
-	private string $pushUrl;
-
-	private string $key;
-
-	/**
-	 * @var string
-	 */
-	private string $owner;
 
 	/**
 	 * Shares constructor.
@@ -34,12 +23,14 @@ class Share {
 	 * @param string $key
 	 * @param string $owner
 	 */
-	public function __construct( string $name, string $enabled, string $pushUrl, string $key, string $owner ) {
-		$this->name    = $name;
+	public function __construct(
+		private string $name,
+		string $enabled,
+		private string $pushUrl,
+		#[\SensitiveParameter] private string $key,
+		private string $owner
+	) {
 		$this->enabled = $enabled === 'on';
-		$this->pushUrl = $pushUrl;
-		$this->key     = $key;
-		$this->owner   = $owner;
 	}
 
 	/**
