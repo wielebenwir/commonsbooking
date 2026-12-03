@@ -34,7 +34,7 @@ class Share {
 	 * @param string $key
 	 * @param string $owner
 	 */
-	public function __construct( string $name, string $enabled, string $pushUrl, string $key, string $owner ) {
+	public function __construct( string $name, string $enabled, string $pushUrl, #[\SensitiveParameter] string $key, string $owner ) {
 		$this->name    = $name;
 		$this->enabled = $enabled === 'on';
 		$this->pushUrl = $pushUrl;
