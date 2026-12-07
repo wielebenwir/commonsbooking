@@ -2,7 +2,7 @@ includes:
   - phpstan-baseline.neon
 parameters:
   phpVersion:
-    min: 80134
+    min: 80200
     max: 80503
   scanFiles:
     - commonsbooking.php
