@@ -257,4 +257,71 @@ class TimeframeTest extends CustomPostTypeTest {
 		$this->assertEmpty( get_post_meta( $tf->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_CATEGORY_IDS, true ) );
 		$this->assertEmpty( get_post_meta( $tf->ID, \CommonsBooking\Model\Timeframe::META_ITEM_CATEGORY_IDS, true ) );
 	}
+
+	public function testSetCustomColumnsData_itemAndLocation() {
+		$timeframeCPT = new Timeframe();
+
+		// regular timeframe with single item / location meta
+		$bookableTF = $this->createBookableTimeFrameIncludingCurrentDay();
+		$this->assertEquals( get_the_title( $this->locationId ), $this->getColumnOutput( $timeframeCPT, 'location-id', $bookableTF ) );
+		$this->assertEquals( get_the_title( $this->itemId ), $this->getColumnOutput( $timeframeCPT, 'item-id', $bookableTF ) );
+
+		// holiday for all items / locations, has no 'item-id' / 'location-id' meta
+		$allHoliday = $this->createHolidayTimeframeForAllItemsAndLocations();
+		delete_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_LOCATION_ID );
+		delete_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_ITEM_ID );
+		$this->assertEquals( 'All', $this->getColumnOutput( $timeframeCPT, 'location-id', $allHoliday ) );
+		$this->assertEquals( 'All', $this->getColumnOutput( $timeframeCPT, 'item-id', $allHoliday ) );
+
+		// holiday with a manual selection of multiple items and a single location
+		$secondItem = $this->createItem( 'Second Item', 'publish' );
+		update_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST, [ $this->itemId, $secondItem ] );
+		update_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST, [ $this->locationId ] );
+		$this->assertEquals( 'Multiple', $this->getColumnOutput( $timeframeCPT, 'item-id', $allHoliday ) );
+		$this->assertEquals( get_the_title( $this->locationId ), $this->getColumnOutput( $timeframeCPT, 'location-id', $allHoliday ) );
+	}
+
+	public function testGetEntityMetaQuery() {
+		$bookableTF = $this->createBookableTimeFrameIncludingCurrentDay();
+		$holidayTF  = $this->createHolidayTimeframeForAllItemsAndLocations();
+		delete_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_ITEM_ID );
+		delete_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_LOCATION_ID );
+		$otherItem = $this->createItem( 'Other Item', 'publish' );
+
+		$query = function ( string $singleKey, string $listKey, int $id ) {
+			return get_posts(
+				[
+					'post_type'   => Timeframe::getPostType(),
+					'post_status' => 'any',
+					'fields'      => 'ids',
+					'nopaging'    => true,
+					'meta_query'  => [ Timeframe::getEntityMetaQuery( $singleKey, $listKey, $id ) ],
+				]
+			);
+		};
+
+		$itemResult = $query( \CommonsBooking\Model\Timeframe::META_ITEM_ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST, $this->itemId );
+		$this->assertContains( $bookableTF, $itemResult );
+		$this->assertContains( $holidayTF, $itemResult );
+
+		$locationResult = $query( \CommonsBooking\Model\Timeframe::META_LOCATION_ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST, $this->locationId );
+		$this->assertContains( $bookableTF, $locationResult );
+		$this->assertContains( $holidayTF, $locationResult );
+
+		// holiday manually assigned to another item only
+		update_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST, [ strval( $otherItem ) ] );
+		$itemResult = $query( \CommonsBooking\Model\Timeframe::META_ITEM_ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST, $this->itemId );
+		$this->assertContains( $bookableTF, $itemResult );
+		$this->assertNotContains( $holidayTF, $itemResult );
+		$this->assertEquals( [ $holidayTF ], $query( \CommonsBooking\Model\Timeframe::META_ITEM_ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST, $otherItem ) );
+	}
+
+	private function getColumnOutput( Timeframe $timeframeCPT, string $column, int $postId ): string {
+		ob_start();
+		$timeframeCPT->setCustomColumnsData( $column, $postId );
+		return ob_get_clean();
+	}
 }

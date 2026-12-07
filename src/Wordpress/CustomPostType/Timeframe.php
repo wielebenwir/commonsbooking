@@ -357,6 +357,32 @@ class Timeframe extends CustomPostType {
 	}
 
 	/**
+	 * Returns a meta_query clause that matches timeframes assigned to the given item / location id,
+	 * either through the single id meta field or through the (serialized) list of ids.
+	 * The ids in the list are stored as strings (see manageTimeframeMeta), that's why we can match ':"<id>";'.
+	 *
+	 * @param string $singleKey meta key of the single id (e.g. META_ITEM_ID)
+	 * @param string $listKey   meta key of the id list (e.g. META_ITEM_ID_LIST)
+	 * @param int    $id        item / location id
+	 *
+	 * @return array
+	 */
+	public static function getEntityMetaQuery( string $singleKey, string $listKey, int $id ): array {
+		return array(
+			'relation' => 'OR',
+			array(
+				'key'   => $singleKey,
+				'value' => $id,
+			),
+			array(
+				'key'     => $listKey,
+				'value'   => ':"' . $id . '";',
+				'compare' => 'LIKE',
+			),
+		);
+	}
+
+	/**
 	 * Filters admin list by type (e.g. bookable, repair etc. )
 	 *
 	 * @param \WP_Query $query for admin list objects
@@ -375,20 +401,28 @@ class Timeframe extends CustomPostType {
 			$query->query_vars['meta_query'] = array(
 				'relation' => 'AND',
 			);
-			$meta_filters                    = [
-				'type'                                            => 'admin_filter_type',
-				\CommonsBooking\Model\Timeframe::META_ITEM_ID     => 'admin_filter_item',
-				\CommonsBooking\Model\Timeframe::META_LOCATION_ID => 'admin_filter_location',
+			if (
+				isset( $_GET['admin_filter_type'] ) &&
+				$_GET['admin_filter_type'] != ''
+			) {
+				$query->query_vars['meta_query'][] = array(
+					'key'   => 'type',
+					'value' => sanitize_text_field( $_GET['admin_filter_type'] ),
+				);
+			}
+
+			// Item / location filtering. Timeframes can either have a single item / location
+			// or (e.g. holidays) a list of multiple items / locations, so we have to check both.
+			$entity_filters = [
+				'admin_filter_item'     => [ \CommonsBooking\Model\Timeframe::META_ITEM_ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST ],
+				'admin_filter_location' => [ \CommonsBooking\Model\Timeframe::META_LOCATION_ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST ],
 			];
-			foreach ( $meta_filters as $key => $filter ) {
+			foreach ( $entity_filters as $filter => [ $singleKey, $listKey ] ) {
 				if (
 					isset( $_GET[ $filter ] ) &&
 					$_GET[ $filter ] != ''
 				) {
-					$query->query_vars['meta_query'][] = array(
-						'key'   => $key,
-						'value' => sanitize_text_field( $_GET[ $filter ] ),
-					);
+					$query->query_vars['meta_query'][] = self::getEntityMetaQuery( $singleKey, $listKey, intval( $_GET[ $filter ] ) );
 				}
 			}
 
@@ -1278,21 +1312,18 @@ class Timeframe extends CustomPostType {
 			echo '<a href="' . get_edit_user_link( $timeframe_user->ID ) . '">' . commonsbooking_sanitizeHTML( $timeframe_user->user_login ) . '</a>';
 		}
 
-		$timeframe = new \CommonsBooking\Model\Timeframe( $post_id );
+		// Item / location columns are resolved through the model, because timeframes
+		// (e.g. holidays) can have multiple items / locations and then don't use the
+		// single 'item-id' / 'location-id' meta fields anymore.
+		if ( $column === 'location-id' || $column === 'item-id' ) {
+			$timeframe = new \CommonsBooking\Model\Timeframe( $post_id );
+			$output    = $column === 'location-id' ? $timeframe->getLocationString() : $timeframe->getItemString();
+			echo commonsbooking_sanitizeHTML( $output );
+			return;
+		}
+
 		if ( $value = get_post_meta( $post_id, $column, true ) ) {
 			switch ( $column ) {
-				case 'location-id':
-				case 'item-id':
-					if ( $post = get_post( $value ) ) {
-						if ( get_post_type( $post ) == Location::getPostType() ||
-							get_post_type( $post ) == Item::getPostType()
-						) {
-							echo commonsbooking_sanitizeHTML( $post->post_title );
-							break;
-						}
-					}
-					echo '-';
-					break;
 				case 'type':
 					$output = '-';
 
@@ -1316,15 +1347,6 @@ class Timeframe extends CustomPostType {
 					break;
 			}
 		} else {
-			switch ( $column ) {
-				case 'location-id':
-					echo $timeframe->getLocationString();
-					break;
-				case 'item-id':
-					echo $timeframe->getItemString();
-					break;
-			}
-
 			$bookingColumns = [
 				'post_date',
 				'post_status',

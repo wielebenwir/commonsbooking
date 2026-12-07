@@ -862,6 +862,14 @@ class TimeframeTest extends CustomPostTypeTest {
 		//update postmeta to seem like category selection
 		update_post_meta($allHoliday->ID, Timeframe::META_LOCATION_SELECTION_TYPE, Timeframe::SELECTION_CATEGORY_ID);
 		$this->assertEquals("Multiple (by category)",$allHoliday->getLocationString());
+		//manual selection of exactly one location shows its title
+		update_post_meta($allHoliday->ID, Timeframe::META_LOCATION_SELECTION_TYPE, Timeframe::SELECTION_MANUAL_ID);
+		update_post_meta($allHoliday->ID, Timeframe::META_LOCATION_ID_LIST, [ $this->locationId ]);
+		$this->assertEquals($this->firstLocation->post_title,$allHoliday->getLocationString());
+		//nothing selected
+		delete_post_meta($allHoliday->ID, Timeframe::META_LOCATION_ID_LIST);
+		delete_post_meta($allHoliday->ID, Timeframe::META_LOCATION_ID);
+		$this->assertEquals("-",$allHoliday->getLocationString());
 	}
 
 	public function testGetItem() {
@@ -887,6 +895,14 @@ class TimeframeTest extends CustomPostTypeTest {
 		//update postmeta to seem like category selection
 		update_post_meta($allHoliday->ID, Timeframe::META_ITEM_SELECTION_TYPE, Timeframe::SELECTION_CATEGORY_ID);
 		$this->assertEquals("Multiple (by category)",$allHoliday->getItemString());
+		//manual selection of exactly one item shows its title
+		update_post_meta($allHoliday->ID, Timeframe::META_ITEM_SELECTION_TYPE, Timeframe::SELECTION_MANUAL_ID);
+		update_post_meta($allHoliday->ID, Timeframe::META_ITEM_ID_LIST, [ $this->itemId ]);
+		$this->assertEquals($this->firstItem->post_title,$allHoliday->getItemString());
+		//nothing selected
+		delete_post_meta($allHoliday->ID, Timeframe::META_ITEM_ID_LIST);
+		delete_post_meta($allHoliday->ID, Timeframe::META_ITEM_ID);
+		$this->assertEquals("-",$allHoliday->getItemString());
 	}
 
 	public function testGetItems() {
