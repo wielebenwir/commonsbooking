@@ -7,22 +7,21 @@ class Filter {
 	/**
 	 * Renders backend list filter.
 	 *
-	 * @param $postType
-	 * @param $label
-	 * @param $key
-	 * @param $values
+	 * @param string                    $postType
+	 * @param string                    $label
+	 * @param string                    $key
+	 * @param array<int|string, string> $values
 	 */
-	public static function renderFilter( $postType, $label, $key, $values ) {
-		//only add filter to post type you want
+	public static function renderFilter( string $postType, string $label, string $key, array $values ): void {
+		// only add filter to post type you want
 		if ( isset( $_GET['post_type'] ) && $postType == $_GET['post_type'] ) {
 			?>
-            <select name="<?php echo 'admin_' . commonsbooking_sanitizeHTML( $key ); ?>">
-                <option value=""><?php echo commonsbooking_sanitizeHTML($label); ?></option>
+			<select name="<?php echo 'admin_' . commonsbooking_sanitizeHTML( $key ); ?>">
+				<option value=""><?php echo commonsbooking_sanitizeHTML( $label ); ?></option>
 				<?php
 				$filterValue = isset( $_GET[ 'admin_' . $key ] ) ? sanitize_text_field( $_GET[ 'admin_' . $key ] ) : '';
 				foreach ( $values as $value => $label ) {
-					printf
-					(
+					printf(
 						'<option value="%s"%s>%s</option>',
 						$value,
 						$value == $filterValue ? ' selected="selected"' : '',
@@ -30,20 +29,21 @@ class Filter {
 					);
 				}
 				?>
-            </select>
+			</select>
 			<?php
 		}
 	}
 
 	/**
-     * Renders Start-/Enddate filters for admin lists.
-	 * @param $postType
-	 * @param $startDateInputName
-	 * @param $endDateInputName
-	 * @param $from
-	 * @param $to
+	 * Renders Start-/Enddate filters for admin lists.
+	 *
+	 * @param string $postType
+	 * @param string $startDateInputName
+	 * @param string $endDateInputName
+	 * @param string $from
+	 * @param string $to
 	 */
-	public static function renderDateFilter( $postType, $startDateInputName, $endDateInputName, $from, $to ) {
+	public static function renderDateFilter( string $postType, string $startDateInputName, string $endDateInputName, string $from, string $to ): void {
 		if ( isset( $_GET['post_type'] ) && $postType == sanitize_text_field( $_GET['post_type'] ) ) {
 			echo '<style>
                 input[name=' . commonsbooking_sanitizeHTML( $startDateInputName ) . '], 
@@ -60,9 +60,9 @@ class Filter {
 					'commonsbooking'
 				) . '" value="' . esc_attr( $from ) . '" />
             <input type="text" name="' . commonsbooking_sanitizeHTML( $endDateInputName ) . '" placeholder="' . esc_html__(
-				     'End date',
-				     'commonsbooking'
-			     ) . '" value="' . esc_attr( $to ) . '" />
+					'End date',
+					'commonsbooking'
+				) . '" value="' . esc_attr( $to ) . '" />
      
             <script>
             jQuery( function($) {
@@ -84,5 +84,4 @@ class Filter {
             </script>';
 		}
 	}
-
 }

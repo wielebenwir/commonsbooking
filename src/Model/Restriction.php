@@ -3,15 +3,18 @@
 
 namespace CommonsBooking\Model;
 
+use CommonsBooking\Exception\PostException;
 use CommonsBooking\Helper\Wordpress;
 use CommonsBooking\Helper\Helper;
 use CommonsBooking\Messages\RestrictionMessage;
 use DateTime;
+use Psr\Cache\CacheException;
+use Psr\Cache\InvalidArgumentException;
 
 /**
  * Timeframe for restricting access to an item.
  * This is the logical wrapper for the restriction custom post type.
- * 
+ *
  * Retrieve restrictions from the database using the @see \CommonsBooking\Repository\Restriction class.
  * Additionally, all the public functions in this class can be called using Template Tags.
  *
@@ -19,6 +22,7 @@ use DateTime;
  *       This should be kept in mind when processing/rendering information in user templates.
  */
 class Restriction extends CustomPost {
+
 
 	/**
 	 * Referred to in the frontend as "total breakdown".
@@ -29,7 +33,6 @@ class Restriction extends CustomPost {
 	/**
 	 * This means, that the item is still bookable, but that users will be notified about the restriction.
 	 * This is used for example when the item is only available in a limited manner.
-	 *
 	 */
 	const TYPE_HINT = 'hint';
 
@@ -79,13 +82,19 @@ class Restriction extends CustomPost {
 
 	const NO_END_TIMESTAMP = 3000000000;
 
-	protected $active;
+	/**
+	 * @var bool|null
+	 */
+	protected ?bool $active = null;
 
-	protected $canceled;
+	/**
+	 * @var bool|null
+	 */
+	protected ?bool $canceled = null;
 
 	/**
 	 * Returns post id, for array_unique.
-     *
+	 *
 	 * @return string
 	 */
 	public function __toString(): string {
@@ -95,7 +104,7 @@ class Restriction extends CustomPost {
 	/**
 	 * Returns start-time \DateTime.
 	 *
-	 * @param null $endDateString
+	 * @param int|string|null $endDateString numeric string
 	 *
 	 * @return DateTime
 	 */
@@ -105,10 +114,10 @@ class Restriction extends CustomPost {
 
 		if ( $endTimeString ) {
 			$endTime = Wordpress::getUTCDateTime();
-			$endTime->setTimestamp( $endTimeString );
-			$endDate->setTime( $endTime->format( 'H' ), $endTime->format( 'i' ) );
+			$endTime->setTimestamp( (int) $endTimeString );
+			$endDate->setTime( (int) $endTime->format( 'H' ), (int) $endTime->format( 'i' ) );
 		} else {
-			$endDate->setTimestamp( $endDateString );
+			$endDate->setTimestamp( (int) $endDateString );
 		}
 
 		return $endDate;
@@ -124,8 +133,8 @@ class Restriction extends CustomPost {
 	/**
 	 * Returns true if the restriction has an enddate.
 	 *
-	 * As far as I know, this is never used.
-     *
+	 * Used in timeframe-calendar.php template
+	 *
 	 * @return bool
 	 */
 	public function hasEnddate() {
@@ -134,7 +143,7 @@ class Restriction extends CustomPost {
 
 	/**
 	 * Returns end timestamp. Of no end-date is set it returns a date far in the future.
-     *
+	 *
 	 * @return int Timestamp
 	 */
 	public function getEndDate(): int {
@@ -146,7 +155,7 @@ class Restriction extends CustomPost {
 
 	/**
 	 * Returns true if restriction isn't active.
-     *
+	 *
 	 * @return bool
 	 */
 	public function isOverBookable(): bool {
@@ -169,8 +178,9 @@ class Restriction extends CustomPost {
 
 	/**
 	 * Returns true if restriction ist active.
-	 * TODO this function seems unused in restriction context. Check if it can be removed @markus-mw
+	 * Unused in restriction context
 	 *
+	 * @deprecated since 2.11, removal in 2.12
 	 * @return bool
 	 */
 	public function isLocked(): bool {
@@ -180,7 +190,7 @@ class Restriction extends CustomPost {
 	/**
 	 * Returns restriction hint.
 	 * The restriction hint is the little message explaining why the item is restricted.
-     *
+	 *
 	 * @return mixed
 	 */
 	public function getHint() {
@@ -189,8 +199,8 @@ class Restriction extends CustomPost {
 
 	/**
 	 * Returns nicely formatted start datetime.
-     * 
-	 * @return string, if META_START is not null.
+	 *
+	 * @return string if META_START is not null.
 	 */
 	public function getFormattedStartDateTime() {
 		return Helper::FormattedDateTime( $this->getStartTimeDateTime()->getTimestamp() );
@@ -205,15 +215,15 @@ class Restriction extends CustomPost {
 	public function getStartTimeDateTime(): DateTime {
 		$startDateString = $this->getMeta( self::META_START );
 		$startDate       = Wordpress::getUTCDateTime();
-		$startDate->setTimestamp( $startDateString );
+		$startDate->setTimestamp( (int) $startDateString );
 
 		return $startDate;
 	}
 
 	/**
 	 * Returns nicely formatted end datetime.
-     *
-	 * @return string, if META_END is not null.
+	 *
+	 * @return string if META_END is not null.
 	 */
 	public function getFormattedEndDateTime() {
 		return Helper::FormattedDateTime( $this->getEndDateDateTime()->getTimestamp() );
@@ -235,7 +245,10 @@ class Restriction extends CustomPost {
 
 	/**
 	 * Returns item name for the item that is restricted.
-     *
+	 *
+	 * Unused: accessed through {{item:post_title}} template tag over Item Model, not this method
+	 *
+	 * @deprecated since 2.11, removal in 2.12
 	 * @return string
 	 */
 	public function getItemName(): string {
@@ -250,16 +263,29 @@ class Restriction extends CustomPost {
 
 	/**
 	 * Returns itemId for the item that is restricted.
-     *
-	 * @return mixed
+	 *
+	 * @return ?int
 	 */
-	public function getItemId() {
-		return $this->getMeta( self::META_ITEM_ID );
+	public function getItemId(): ?int {
+		return $this->getMetaInt( self::META_ITEM_ID );
 	}
 
 	/**
+	 * Returns location id for the location that the restricted item is in.
+	 *
+	 * @return int|null
+	 */
+	public function getLocationId(): ?int {
+		return $this->getMetaInt( self::META_LOCATION_ID );
+	}
+
+
+	/**
 	 * Returns location name for the location that the restricted item is in.
-     *
+	 *
+	 * Unused, can be accessed through {{location:post_title}} template tag, not needed here
+	 *
+	 * @deprecated since 2.11, removal in 2.12.
 	 * @return string
 	 */
 	public function getLocationName(): string {
@@ -273,31 +299,28 @@ class Restriction extends CustomPost {
 	}
 
 	/**
-	 * Returns location id for the location that the restricted item is in.
-     *
-	 * @return mixed
-	 */
-	public function getLocationId() {
-		return $this->getMeta( self::META_LOCATION_ID );
-	}
-
-	/**
 	 * Apply restriction workflow.
 	 * Will cancel the bookings if restriction is active and type is total breakdown.
+	 *
+	 * @return void
 	 */
-	public function apply() {
+	public function apply(): void {
 		// Check if this is an active restriction
 		if ( $this->isActive() ) {
-			$bookings = \CommonsBooking\Repository\Booking::getByRestriction( $this );
+			$bookings = array_filter(
+				\CommonsBooking\Repository\Booking::getByRestriction( $this ),
+				fn( $booking ) => ! $booking->isPast()
+			);
 			if ( $bookings ) {
-                // send restriction mails to all affected bookings
-                $this->sendRestrictionMails( $bookings );
+				// send restriction mails to all affected bookings
+				$this->sendRestrictionMails( $bookings );
 
-                // cancel all affected booking
-				if ( $this->isActive() && $this->getType() == self::TYPE_REPAIR ) {
+				$userDisabledBookingCancellationOnTotalBreakdown = \CommonsBooking\Settings\Settings::getOption( 'commonsbooking_options_restrictions', 'restrictions-no-cancel-on-total-breakdown' ) == 'on';
+				// cancel all affected booking
+				if ( ! $userDisabledBookingCancellationOnTotalBreakdown
+					&& $this->getType() === self::TYPE_REPAIR ) {
 					$this->cancelBookings( $bookings );
 				}
-				
 			}
 		}
 
@@ -315,18 +338,78 @@ class Restriction extends CustomPost {
 	 * We currently have two types: hint and repair.
 	 * They can be differentiated using the constants TYPE_HINT and TYPE_REPAIR.
 	 *
-	 * @return mixed
+	 * @return Restriction::TYPE_HINT|Restriction::TYPE_REPAIR|null
 	 */
-	public function getType() {
+	public function getType(): ?string {
 		return $this->getMeta( self::META_TYPE );
+	}
+
+	/**
+	 * Will return a list of user IDs that may edit this restriction.
+	 *
+	 * This is only true, when a user is either administrator or is assigned the item or location as cb_manager.
+	 *
+	 * See https://github.com/wielebenwir/commonsbooking/discussions/1999
+	 *
+	 * TODO:
+	 *      Duplicated implementation in Model/Timeframe.php
+	 *
+	 * @return int[]
+	 */
+	public function getAdmins(): array {
+
+		$itemAdminIds     = [];
+		$locationAdminIds = [];
+
+		try {
+			$locationId = $this->getLocationId();
+			if ( ! $locationId ) {
+				throw new PostException( 'no location available for restriction' );
+			}
+			$location = \CommonsBooking\Repository\Location::getPostById( $locationId );
+		} catch ( \CommonsBooking\Psr\Cache\InvalidArgumentException | \CommonsBooking\Psr\Cache\CacheException | PostException $e ) {
+			$location = null;
+			commonsbooking_write_log( 'Error occurred while fetching location for restriction: ' . $e->getMessage() );
+		}
+		if ( ! empty( $location ) ) {
+			$locationAdminIds = $location->getAdmins();
+		}
+		try {
+			$itemId = $this->getItemId();
+			if ( ! $itemId ) {
+				throw new PostException( 'no item available for restriction' );
+			}
+			$item = \CommonsBooking\Repository\Item::getPostById( $itemId );
+		} catch ( \CommonsBooking\Psr\Cache\InvalidArgumentException | \CommonsBooking\Psr\Cache\CacheException | PostException $e ) {
+			$item = null;
+			commonsbooking_write_log( 'Error occurred while fetching item for restriction: ' . $e->getMessage() );
+		}
+		if ( ! empty( $item ) ) {
+			$itemAdminIds = $item->getAdmins();
+		}
+
+		// this will probably never occur, because getAdmins also returns the postAuthor, which every post naturally has.
+		if ( empty( $locationAdminIds ) && empty( $itemAdminIds ) ) {
+			return [];
+		}
+		if ( empty( $locationAdminIds ) ) {
+			return $itemAdminIds;
+		}
+		if ( empty( $itemAdminIds ) ) {
+			return $locationAdminIds;
+		}
+
+		return array_unique( array_merge( $locationAdminIds, $itemAdminIds ) );
 	}
 
 	/**
 	 * Will cancel all bookings that belong to this restriction.
 	 *
 	 * @param Booking[] $bookings booking post objects.
+	 *
+	 * @return void
 	 */
-	protected function cancelBookings( $bookings ) {
+	protected function cancelBookings( $bookings ): void {
 		foreach ( $bookings as $booking ) {
 			$booking->cancel();
 		}
@@ -339,25 +422,30 @@ class Restriction extends CustomPost {
 	 * Because the booking link is different for multiple bookings of the same user. So we would have to send multiple links to the same user.
 	 *
 	 * @param Booking[] $bookings booking post objects.
+	 *
+	 * @return void
 	 */
-	protected function sendRestrictionMails( $bookings ) {
+	protected function sendRestrictionMails( array $bookings ): void {
+		// we want to notify the maintainer only once, not for every cancelled booking. So we set the flag here.
+		$firstMessage = true;
 		foreach ( $bookings as $key => $booking ) {
 			// get User ID from booking
-			$userId = $booking->getUserData()->ID;
+			$user = $booking->getUserData();
+			if ( ! $user ) {
+				continue;
+			}
 
-			//checks if this is the first booking that is processed
-			$firstMessage = ( $key === array_key_first( $bookings ) );
-
-            // send restriction message for each booking 
-            $hintMail = new RestrictionMessage( $this, get_userdata( $userId ), $booking, $this->getType(),$firstMessage);
-            $hintMail->triggerMail();
-        }
-    }
+			// send restriction message for each booking
+			$hintMail     = new RestrictionMessage( $this, $user, $booking, $this->getType(), $firstMessage );
+			$firstMessage = false;
+			$hintMail->triggerMail();
+		}
+	}
 
 	/**
-     * Returns true if a restriction status in cancelled.
+	 * Returns true if a restriction status in cancelled.
 	 * Maybe it would make more sense to create an isActive() method and use that instead.
-     *
+	 *
 	 * @return bool
 	 */
 	public function isCancelled(): bool {
@@ -367,5 +455,4 @@ class Restriction extends CustomPost {
 
 		return $this->canceled;
 	}
-
 }

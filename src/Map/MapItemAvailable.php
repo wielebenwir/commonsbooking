@@ -7,52 +7,53 @@ use CommonsBooking\Model\Day;
 use CommonsBooking\View\Calendar;
 use DateInterval;
 use DatePeriod;
-use DateTime;
 use Exception;
 
 class MapItemAvailable {
 
 	/**
-	 * item is available
+	 * Item is available
 	 */
 	const ITEM_AVAILABLE = 'available';
 
 
 	/**
-	 * location closed because of holiday / official holiday
+	 * Location closed because of holiday / official holiday
 	 */
 	const LOCATION_HOLIDAY = 'location-holiday';
 
 	/**
-	 * item is partially booked
+	 * Item is partially booked
 	 */
 	const ITEM_PARTIALLY_BOOKED = 'partially-booked';
 
 	/**
-	 * item is partially locked
+	 * Item is partially locked
 	 */
 	const ITEM_LOCKED = 'locked';
 
 
 	/**
-	 * item is booked or blocked
+	 * Item is booked or blocked
 	 */
 	const ITEM_BOOKED = 'booked';
 
 	/**
-	 * no timeframe for item set
+	 * No timeframe for item set
 	 */
 	const OUT_OF_TIMEFRAME = 'no-timeframe';
 
 	/**
-	 * @param $locations
-	 * @param $date_start
-	 * @param $date_end
+	 * Create availability data for items in the given locations.
 	 *
-	 * @return mixed
+	 * @param array<int, array<string, mixed>> $locations with postIDs as keys for an array with location data relevant for this map
+	 * @param string                           $date_start
+	 * @param string                           $date_end
+	 *
+	 * @return array <int, array<string, mixed>> postIDs of locations as keys for getCalendarDataArray data
 	 * @throws Exception
 	 */
-	public static function create_items_availabilities( $locations, $date_start, $date_end ) {
+	public static function create_items_availabilities( array $locations, string $date_start, string $date_end ): array {
 
 		$startDay = new Day( $date_start );
 		$endDay   = new Day( $date_end );
@@ -70,19 +71,19 @@ class MapItemAvailable {
 				$availability = [];
 				foreach ( $filter_period as $date ) {
 					$availability[] = [
-						"date"   => $date->format( 'Y-m-d' ),
-						"status" => self::OUT_OF_TIMEFRAME,
+						'date'   => $date->format( 'Y-m-d' ),
+						'status' => self::OUT_OF_TIMEFRAME,
 					];
 				}
 
-                $calendarData = Calendar::getCalendarDataArray(
-                    $item['id'],
-                    $location_id,
-                    $startDay->getFormattedDate( 'Y-m-d' ),
-                    $endDay->getFormattedDate( 'Y-m-d' ),
-                );
+				$calendarData = Calendar::getCalendarDataArray(
+					$item['id'],
+					$location_id,
+					$startDay->getFormattedDate( 'Y-m-d' ),
+					$endDay->getFormattedDate( 'Y-m-d' ),
+				);
 
-				//mark days in timeframe
+				// mark days in timeframe
 				$availability = self::markDaysInTimeframe( $calendarData, $availability );
 
 				$item['availability'] = $availability;
@@ -105,27 +106,27 @@ class MapItemAvailable {
 	 *  This logic should resemble the logic in the @see \CommonsBooking\View\Calendar::processSlot() method because
 	 *  otherwise days would be mapped differently throughout the plugin.
 	 *
-	 * @param $calendarData
-	 * @param $availabilities
+	 * @param array<string, mixed>                            $calendarData
+	 * @param array<int, array{date: string, status: string}> $availabilities
 	 *
-	 * @return mixed
+	 * @return array<int, array{date: string, status: string}>
 	 */
-	protected static function markDaysInTimeframe( $calendarData, $availabilities ) {
-		//mark days which are inside a timeframe
+	protected static function markDaysInTimeframe( array $calendarData, array $availabilities ): array {
+		// mark days which are inside a timeframe
 		foreach ( $availabilities as &$availability ) {
 			if ( array_key_exists( $availability['date'], $calendarData['days'] ) ) {
 				$day = $calendarData['days'][ $availability['date'] ];
-				if (! count( $day['slots'])){
+				if ( ! count( $day['slots'] ) ) {
 					$availability['status'] = self::ITEM_LOCKED;
-				}elseif ( $day['holiday']) {
+				} elseif ( $day['holiday'] ) {
 					$availability['status'] = self::LOCATION_HOLIDAY;
-				} elseif ($day['locked'] && $day['firstSlotBooked'] && $day['lastSlotBooked']){
+				} elseif ( $day['locked'] && $day['firstSlotBooked'] && $day['lastSlotBooked'] ) {
 					$availability['status'] = self::ITEM_BOOKED;
-				} elseif ( $day['locked'] && $day['partiallyBookedDay']) {
+				} elseif ( $day['locked'] && $day['partiallyBookedDay'] ) {
 					$availability['status'] = self::ITEM_PARTIALLY_BOOKED;
-                } elseif ( $day['locked'] ) {
-                    $availability['status'] = self::ITEM_LOCKED;
-                }  else {
+				} elseif ( $day['locked'] ) {
+					$availability['status'] = self::ITEM_LOCKED;
+				} else {
 					$availability['status'] = self::ITEM_AVAILABLE;
 				}
 			}
@@ -133,5 +134,4 @@ class MapItemAvailable {
 
 		return $availabilities;
 	}
-
 }

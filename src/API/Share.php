@@ -7,31 +7,34 @@ namespace CommonsBooking\API;
  * Defines an remote api consumer, where data is pushed to.
  * GBFS feed updates can be send via push actions to remote api consumers.
  *
- * @see user documentation for details regarding configuration https://commonsbooking.org/docs/schnittstellen-api/commonsbooking-api/#api-einstellungen-pro-api-freigabe
+ * @see user documentation for details regarding configuration https://commonsbooking.org/documentation/api/commonsbooking-api
  * @see the openTripPlanner docs for 'push updates' https://docs.opentripplanner.org/en/v2.2.0/UpdaterConfig/#configuring-real-time-updaters
  */
 class Share {
 
-	private $name;
+	private string $name;
 
-	private $enabled;
+	private bool $enabled;
 
-	private $pushUrl;
+	private string $pushUrl;
 
-	private $key;
+	private string $key;
 
-	private $owner;
+	/**
+	 * @var string
+	 */
+	private string $owner;
 
 	/**
 	 * Shares constructor.
 	 *
-	 * @param $name
-	 * @param $enabled
-	 * @param $pushUrl
-	 * @param $key
-	 * @param $owner
+	 * @param string $name
+	 * @param string $enabled 'on' or 'off'
+	 * @param string $pushUrl
+	 * @param string $key
+	 * @param string $owner
 	 */
-	public function __construct( $name, $enabled, $pushUrl, $key, $owner ) {
+	public function __construct( string $name, string $enabled, string $pushUrl, string $key, string $owner ) {
 		$this->name    = $name;
 		$this->enabled = $enabled === 'on';
 		$this->pushUrl = $pushUrl;
@@ -40,38 +43,37 @@ class Share {
 	}
 
 	/**
-	 * @return mixed
+	 * @return string
 	 */
-	public function getName() {
+	public function getName(): string {
 		return $this->name;
 	}
 
 	/**
-	 * @return mixed
+	 * @return bool
 	 */
-	public function isEnabled() {
+	public function isEnabled(): bool {
 		return $this->enabled;
 	}
 
 	/**
-	 * @return mixed
+	 * @return string
 	 */
-	public function getPushUrl() {
+	public function getPushUrl(): string {
 		return $this->pushUrl;
 	}
 
 	/**
-	 * @return mixed
+	 * @return string
 	 */
-	public function getKey() {
+	public function getKey(): string {
 		return $this->key;
 	}
 
 	/**
-	 * @return mixed
+	 * @return string
 	 */
-	public function getOwner() {
+	public function getOwner(): string {
 		return $this->owner;
 	}
-
 }

@@ -3,7 +3,6 @@
 
 namespace CommonsBooking\Repository;
 
-
 use CommonsBooking\Helper\Wordpress;
 use CommonsBooking\Plugin;
 use Exception;
@@ -12,6 +11,14 @@ class Restriction extends PostRepository {
 
 	/**
 	 * Returns active restrictions.
+	 *
+	 * @param int[]       $locations one or more location ids to filter
+	 * @param int[]       $items     one or more item ids to filter
+	 * @param string|null $date if provided, filters restrictions to be valid on the given date
+	 * @param bool        $returnAsModel returns array of models instead of ids, default false (returns ids)
+	 * @param int|null    $minTimestamp if provided, returns restrictions where rep-end > min-timestamp. default null
+	 * @param string[]    $postStatus filters for given list of status, defaults to all WordPress post status enums
+	 *
 	 * @return \CommonsBooking\Model\Restriction[]
 	 * @throws Exception
 	 */
@@ -20,7 +27,7 @@ class Restriction extends PostRepository {
 		array $items = [],
 		?string $date = null,
 		bool $returnAsModel = false,
-		$minTimestamp = null,
+		?int $minTimestamp = null,
 		array $postStatus = [ 'confirmed', 'unconfirmed', 'publish', 'inherit' ]
 	): array {
 		$customCacheKey = serialize( $postStatus );
@@ -29,41 +36,41 @@ class Restriction extends PostRepository {
 		if ( $cacheItem ) {
 			return $cacheItem;
 		} else {
-
 			$posts = self::queryPosts( $date, $minTimestamp, $postStatus );
 
-			if ( $posts && count( $posts ) ) {
+			if ( $posts ) {
 				$posts = Wordpress::flattenWpdbResult( $posts );
 
 				// If there are locations or items to be filtered, we iterate through
-				// query result because wp_query is to slow for meta-querying them.
+				// query result because wp_query is too slow for meta-querying them.
 				if ( count( $locations ) || count( $items ) ) {
 					$posts = self::filterPosts( $posts, $locations, $items );
 				}
 
-				// if returnAsModel == TRUE the result is a timeframe model instead of a wordpress object
+				// if returnAsModel == TRUE the result is a timeframe model instead of a WordPress object
 				if ( $returnAsModel ) {
 					$posts = self::castPostsToRestrictions( $posts );
 				}
 			}
 
 			$posts = $posts ?: [];
-			Plugin::setCacheItem( $posts, Wordpress::getTags($posts, $items, $locations), $customCacheKey );
+			Plugin::setCacheItem( $posts, Wordpress::getTags( $posts, $items, $locations ), $customCacheKey );
 
 			return $posts;
 		}
 	}
 
 	/**
-	 * Queries posts from db.
+	 * Queries restriction posts from db.
+	 * Only queries active restrictions.
 	 *
-	 * @param $date
-	 * @param $minTimestamp
-	 * @param $postStatus
+	 * @param string|null $date
+	 * @param int|null    $minTimestamp checks if rep-end > minTimestamp (0:00)
+	 * @param string[]    $postStatus
 	 *
-	 * @return array|object|null
+	 * @return array<int, \stdClass>|null
 	 */
-	private static function queryPosts( $date, $minTimestamp, $postStatus ) {
+	private static function queryPosts( ?string $date, ?int $minTimestamp, array $postStatus ) {
 		$cacheItem = Plugin::getCacheItem();
 		if ( $cacheItem ) {
 			return $cacheItem;
@@ -84,16 +91,16 @@ class Restriction extends PostRepository {
 
 			// Complete query
 			$query = "
-                SELECT DISTINCT pm1.* from $table_posts pm1                
-                " . $dateQuery . "
-                " . self::getActiveQuery() . "
+                SELECT DISTINCT pm1.* from $table_posts pm1
+                " . $dateQuery . '
+                ' . self::getActiveQuery() . "
                 WHERE
                     pm1.post_type = '" . \CommonsBooking\Wordpress\CustomPostType\Restriction::getPostType() . "' AND
                     pm1.post_status IN ('" . implode( "','", $postStatus ) . "')
             ";
 
 			$posts = $wpdb->get_results( $query );
-			Plugin::setCacheItem( $posts, Wordpress::getTags($posts) );
+			Plugin::setCacheItem( $posts, Wordpress::getTags( $posts ) );
 
 			return $posts;
 		}
@@ -102,24 +109,25 @@ class Restriction extends PostRepository {
 	/**
 	 * Returns filter to query be minimum timestamp.
 	 *
-	 * @param $minTimestamp
+	 * @param int $minTimestamp
 	 *
 	 * @return string
 	 */
-	private static function getMinTimestampQuery( $minTimestamp ): string {
+	private static function getMinTimestampQuery( int $minTimestamp ): string {
 		global $wpdb;
 		$table_postmeta = $wpdb->prefix . 'postmeta';
 
-		return $wpdb->prepare( "
+		return $wpdb->prepare(
+			"
                 INNER JOIN $table_postmeta pm4 ON
                     pm4.post_id = pm1.id AND (
-                        ( 
+                        (
                             pm4.meta_key = '" . \CommonsBooking\Model\Restriction::META_END . "' AND
                             pm4.meta_value > %d
                         ) OR
                         (
                             pm1.id not in (
-                                SELECT post_id FROM $table_postmeta 
+                                SELECT post_id FROM $table_postmeta
                                 WHERE
                                     meta_key = '" . \CommonsBooking\Model\Restriction::META_END . "'
                             )
@@ -133,16 +141,16 @@ class Restriction extends PostRepository {
 	/**
 	 * Returns query to filter by date.
 	 *
-	 * @param $date
+	 * @param string $date
 	 *
 	 * @return string
 	 */
-	private static function getDateQuery( $date ): string {
+	private static function getDateQuery( string $date ): string {
 		global $wpdb;
 		$table_postmeta = $wpdb->prefix . 'postmeta';
 
 		return $wpdb->prepare(
-		"INNER JOIN $table_postmeta pm4 ON
+			"INNER JOIN $table_postmeta pm4 ON
                     pm4.post_id = pm1.id AND
                     pm4.meta_key = '" . \CommonsBooking\Model\Restriction::META_START . "' AND
                     pm4.meta_value BETWEEN 0 AND %d
@@ -154,12 +162,12 @@ class Restriction extends PostRepository {
                         ) OR
                         (
                             pm1.id not in (
-                                SELECT post_id FROM $table_postmeta 
-                                WHERE 
+                                SELECT post_id FROM $table_postmeta
+                                WHERE
                                     meta_key = '" . \CommonsBooking\Model\Restriction::META_END . "'
                             )
                         )
-                    )                        
+                    )
             ",
 			strtotime( $date . 'T23:59' ),
 			strtotime( $date )
@@ -168,6 +176,7 @@ class Restriction extends PostRepository {
 
 	/**
 	 * Returns query to filter only active restrictions.
+	 *
 	 * @return string
 	 */
 	private static function getActiveQuery(): string {
@@ -175,7 +184,7 @@ class Restriction extends PostRepository {
 		$table_postmeta = $wpdb->prefix . 'postmeta';
 
 		return "INNER JOIN $table_postmeta pm2 ON
-            pm2.post_id = pm1.id AND (                         
+            pm2.post_id = pm1.id AND (
                 pm2.meta_key = '" . \CommonsBooking\Model\Restriction::META_STATE . "' AND
                 pm2.meta_value = '" . \CommonsBooking\Model\Restriction::STATE_ACTIVE . "'
             )";
@@ -187,70 +196,71 @@ class Restriction extends PostRepository {
 	 * WARNING: This method will filter out posts that are only queried by item OR location.
 	 * Meaning, if a restriction is created that has a location and an item, but the query only contains the location, the restriction will not be returned.
 	 *
-	 * @param array $posts
-	 * @param array $locations
-	 * @param array $items
+	 * @param \WP_Post[] $posts
+	 * @param int[]      $locations
+	 * @param int[]      $items
 	 *
-	 * @return array
+	 * @return \WP_Post[]
 	 */
 	private static function filterPosts( array $posts, array $locations, array $items ): array {
-		return array_filter( $posts, function ( $post ) use ( $locations, $items ) {
-			// Check if restriction is in relation to item and/or location
-			$location                      = intval( get_post_meta( $post->ID, \CommonsBooking\Model\Restriction::META_LOCATION_ID, true ) );
-			$restrictionHasLocation        = $location !== 0;
-			$restrictedLocationInLocations = $restrictionHasLocation && in_array( $location, $locations );
+		return array_filter(
+			$posts,
+			function ( $post ) use ( $locations, $items ) {
+				// Check if restriction is in relation to item and/or location
+				$location                      = intval( get_post_meta( $post->ID, \CommonsBooking\Model\Restriction::META_LOCATION_ID, true ) );
+				$restrictionHasLocation        = $location !== 0;
+				$restrictedLocationInLocations = $restrictionHasLocation && in_array( $location, $locations );
 
-			$item                  = intval( get_post_meta( $post->ID, \CommonsBooking\Model\Restriction::META_ITEM_ID, true ) );
-			$restrictionHasItem    = $item !== 0;
-			$restrictedItemInItems = $restrictionHasItem && in_array( $item, $items );
+				$item                  = intval( get_post_meta( $post->ID, \CommonsBooking\Model\Restriction::META_ITEM_ID, true ) );
+				$restrictionHasItem    = $item !== 0;
+				$restrictedItemInItems = $restrictionHasItem && in_array( $item, $items );
 
-			// No item or location for restriction set
-			$noLocationNoItem = ( ! $restrictionHasLocation && ! $restrictionHasItem );
+				// No item or location for restriction set
+				$noLocationNoItem = ( ! $restrictionHasLocation && ! $restrictionHasItem );
 
-			// No location, item matching
-			$noLocationItemMatches = (
+				// No location, item matching
+				$noLocationItemMatches = (
 				! $restrictionHasLocation &&
 				$restrictionHasItem &&
 				$restrictedItemInItems
-			);
+				);
 
-			// No item, location matching
-			$noItemLocationMatches = (
+				// No item, location matching
+				$noItemLocationMatches = (
 				! $restrictionHasItem &&
 				$restrictionHasLocation &&
 				$restrictedLocationInLocations
-			);
+				);
 
-			// Item and location matching
-			$itemAndLocationMatches = (
+				// Item and location matching
+				$itemAndLocationMatches = (
 				$restrictionHasLocation &&
 				$restrictedLocationInLocations &&
 				$restrictionHasItem &&
 				$restrictedItemInItems
-			);
+				);
 
-			return
-				$noLocationNoItem ||
+				return $noLocationNoItem ||
 				$noLocationItemMatches ||
 				$noItemLocationMatches ||
 				$itemAndLocationMatches;
-		} );
+			}
+		);
 	}
 
 	/**
 	 * Casts all posts in the array to Restriction objects.
 	 *
-	 * @param $posts
+	 * @param \WP_Post[] $posts
 	 *
-	 * @return mixed
+	 * @return \CommonsBooking\Model\Restriction[]
 	 * @throws Exception
 	 */
-	private static function castPostsToRestrictions( $posts ) {
+	private static function castPostsToRestrictions( array $posts ): array {
 		foreach ( $posts as &$post ) {
 			$post = new \CommonsBooking\Model\Restriction( $post );
 		}
 
 		return $posts;
 	}
-
 }

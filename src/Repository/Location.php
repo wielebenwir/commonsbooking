@@ -9,15 +9,14 @@ class Location extends BookablePost {
 	/**
 	 * Returns array with locations for item based on bookable timeframes.
 	 *
-	 * @param $itemId
-	 *
+	 * @param int  $itemId
 	 * @param bool $bookable
 	 *
-	 * @return array
+	 * @return \CommonsBooking\Model\Location[]
 	 * @throws Exception
 	 */
-	public static function getByItem( $itemId, bool $bookable = false ): array {
-		return self::getByRelatedPost($itemId, 'item', 'location', $bookable);
+	public static function getByItem( int $itemId, bool $bookable = false ): array {
+		return self::getByRelatedPost( $itemId, 'item', 'location', $bookable );
 	}
 
 	/**
@@ -28,12 +27,19 @@ class Location extends BookablePost {
 	}
 
 	/**
+	 * @return string
+	 */
+	protected static function getTaxonomyName() {
+		return \CommonsBooking\Wordpress\CustomPostType\Location::getTaxonomyName();
+	}
+
+	/**
 	 * This is the model class that belongs to the post type.
 	 * With the model class, you are able to perform additional functions on the post type.
+	 *
 	 * @return string
 	 */
 	protected static function getModelClass(): string {
 		return \CommonsBooking\Model\Location::class;
 	}
-
 }

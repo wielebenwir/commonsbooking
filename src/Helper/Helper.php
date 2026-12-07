@@ -3,6 +3,7 @@
 namespace CommonsBooking\Helper;
 
 use CommonsBooking\Model\Booking;
+use CommonsBooking\Model\CustomPost;
 use CommonsBooking\Model\Item;
 use CommonsBooking\Model\Location;
 
@@ -19,7 +20,7 @@ class Helper {
 		$characters       = '0123456789abcdefghijklmnopqrstuvwxyz';
 		$charactersLength = strlen( $characters );
 		$randomString     = '';
-		for ( $i = 0; $i < $length; $i ++ ) {
+		for ( $i = 0; $i < $length; $i++ ) {
 			$randomString .= $characters[ rand( 0, $charactersLength - 1 ) ];
 		}
 
@@ -38,7 +39,6 @@ class Helper {
 		$date_format = commonsbooking_sanitizeHTML( get_option( 'date_format' ) );
 
 		return date_i18n( $date_format, $timestamp );
-
 	}
 
 	/**
@@ -53,7 +53,6 @@ class Helper {
 		$time_format = commonsbooking_sanitizeHTML( get_option( 'time_format' ) );
 
 		return date_i18n( $time_format, $timestamp );
-
 	}
 
 	/**
@@ -65,47 +64,54 @@ class Helper {
 	 */
 	public static function FormattedDateTime( $timestamp ) {
 
-		return Helper::FormattedDate( $timestamp ) . ' ' . Helper::FormattedTime( $timestamp );
+		return self::FormattedDate( $timestamp ) . ' ' . self::FormattedTime( $timestamp );
 	}
 
 	/**
 	 * Returns timestamp of last full hour, needed to get more cache hits.
 	 * Also used to determine if a post is still bookable because it is in the past or not.
+	 *
 	 * @return int
 	 */
 	public static function getLastFullHourTimestamp() {
-		$now = current_time('timestamp');
+		$now = current_time( 'timestamp' );
 		return $now - ( $now % 3600 );
 	}
 
 	/**
 	 * Returns timestamp of last full day, needed to get more cache hits.
-	 * @param $timestamp
 	 *
-	 * @return int|mixed|null
+	 * @param int|null $timestamp
+	 *
+	 * @return int
 	 */
-	public static function getLastFullDayTimestamp($timestamp = null) {
-		if($timestamp === null) $timestamp = current_time('timestamp');
+	public static function getLastFullDayTimestamp( ?int $timestamp = null ) {
+		if ( $timestamp === null ) {
+			$timestamp = current_time( 'timestamp' );
+		}
 
-		return $timestamp - ( $timestamp % (3600 * 24) );
+		return $timestamp - ( $timestamp % ( 3600 * 24 ) );
 	}
 
 	/**
 	 * Returns CB custom post type if possible.
-	 * @param $post
-	 * @param $type
 	 *
-	 * @return Booking|Item|Location|mixed
+	 * TODO try to reuse that where appropriate (PostRepository etc.)
+	 *
+	 * @param \WP_User|\WP_Post|CustomPost $post
+	 * @param string                       $type a CPT name, if nothing, the post is returned
+	 *
+	 * @return Item|Booking|\WP_User|Location|\WP_Post|CustomPost
 	 * @throws \Exception
 	 */
-	public static function castToCBCustomType( $post, $type ) {
+	public static function castToCBCustomType( \WP_User|\WP_Post|\CommonsBooking\Model\CustomPost $post, string $type ): Item|Booking|\WP_User|Location|\WP_Post|\CommonsBooking\Model\CustomPost {
 		if ( $type == \CommonsBooking\Wordpress\CustomPostType\Booking::$postType ) {
 			$post = new Booking( $post->ID );
 		}
-		if ( $type == \CommonsBooking\Wordpress\CustomPostType\Item::$postType) {
+		if ( $type == \CommonsBooking\Wordpress\CustomPostType\Item::$postType ) {
 			$post = new Item( $post->ID );
 		}
-		if ( $type == \CommonsBooking\Wordpress\CustomPostType\Location::$postType) {
+		if ( $type == \CommonsBooking\Wordpress\CustomPostType\Location::$postType ) {
 			$post = new Location( $post->ID );
 		}
 
@@ -118,9 +124,9 @@ class Helper {
 	 * NOTE: When performance issues arise, this operation can be implemented
 	 * faster with an interval tree data structure
 	 *
-	 * @param array $array_of_ranges Array of one or more ranges.
+	 * @param array<int, array{start_date: int, end_date: int|false}> $array_of_ranges Array of one or more ranges.
 	 *
-	 * @return array - Array of overlapping ranges.
+	 * @return array<int, array{start_date: int, end_date: int|false}> - Array of overlapping ranges.
 	 */
 	public static function mergeRangesToBookableDates( array $array_of_ranges ): array {
 		$interval_open = function ( $interval_value ): bool {
@@ -136,7 +142,7 @@ class Helper {
 		// Sort by start date.
 		usort(
 			$array_of_ranges,
-			function( $a, $b ) {
+			function ( $a, $b ) {
 				return $a['start_date'] <=> $b['start_date'];
 			}
 		);
@@ -170,12 +176,10 @@ class Helper {
 			} else {
 				// => No overlap, add new interval to result. Use as new last interval
 				$result[] = $next_interval;
-				$last ++;
+				++$last;
 			}
 		}
 
 		return $result;
 	}
-
-
 }

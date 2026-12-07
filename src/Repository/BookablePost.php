@@ -3,13 +3,12 @@
 
 namespace CommonsBooking\Repository;
 
-
 use CommonsBooking\Helper\Wordpress;
 use CommonsBooking\Plugin;
 use CommonsBooking\Wordpress\CustomPostType\Timeframe;
 use Exception;
-use Psr\Cache\CacheException;
-use Psr\Cache\InvalidArgumentException;
+use CommonsBooking\Psr\Cache\CacheException;
+use CommonsBooking\Psr\Cache\InvalidArgumentException;
 use WP_Post;
 use WP_Query;
 
@@ -17,11 +16,12 @@ abstract class BookablePost extends PostRepository {
 
 	/**
 	 * Types which can be connected to each other via a Timeframe
+	 *
 	 * @var string[]
 	 */
 	private static $relationalTypes = [
 		'item',
-		'location'
+		'location',
 	];
 
 	/**
@@ -29,7 +29,7 @@ abstract class BookablePost extends PostRepository {
 	 *
 	 * @param bool $publishedOnly
 	 *
-	 * @return array
+	 * @return WP_Post[]
 	 * @throws CacheException
 	 * @throws InvalidArgumentException
 	 */
@@ -47,7 +47,7 @@ abstract class BookablePost extends PostRepository {
 			$args = array(
 				'post_type' => static::getPostType(),
 				'author'    => $current_user->ID,
-				'nopaging'  => true
+				'nopaging'  => true,
 			);
 			if ( $publishedOnly ) {
 				$args['post_status'] = 'publish';
@@ -62,7 +62,7 @@ abstract class BookablePost extends PostRepository {
 				// if user has admin-role get all available items
 				$args = array(
 					'post_type' => static::getPostType(),
-					'nopaging'  => true
+					'nopaging'  => true,
 				);
 			} else {
 				// get all items where current user is assigned as admin
@@ -78,9 +78,9 @@ abstract class BookablePost extends PostRepository {
 							'key'     => '_' . static::getPostType() . '_admins',
 							'value'   => '"' . $current_user->ID . '"',
 							'compare' => 'like',
-						)
+						),
 					),
-					'nopaging'   => true
+					'nopaging'   => true,
 				);
 			}
 
@@ -91,19 +91,21 @@ abstract class BookablePost extends PostRepository {
 			$query = new WP_Query( $args );
 			if ( $query->have_posts() ) {
 				$items = array_merge( $items, $query->get_posts() );
-				usort( $items, function ( $a, $b ) {
-					$comparison = strcmp( strtolower( $a->post_title ), strtolower( $b->post_title ) );
+				usort(
+					$items,
+					function ( $a, $b ) {
+						$comparison = strcmp( strtolower( $a->post_title ), strtolower( $b->post_title ) );
 
-					if ( $comparison < 0 ) {
-						return - 1;
+						if ( $comparison < 0 ) {
+							return - 1;
+						}
+						if ( $comparison > 0 ) {
+							return 1;
+						}
+
+						return $comparison;
 					}
-					if ( $comparison > 0 ) {
-						return 1;
-					}
-
-					return $comparison;
-				} );
-
+				);
 			}
 			$tags   = Wordpress::getPostIdArray( $items );
 			$tags[] = 'misc';
@@ -114,14 +116,24 @@ abstract class BookablePost extends PostRepository {
 	}
 
 	/**
-	 * Gets all the defined terms for locations / items
+	 * Gets all the defined terms for locations / items.
+	 * Will return an empty array if there are no terms or an error occurred.
+	 *
 	 * @return int[]|string|string[]|\WP_Error|\WP_Term[]
 	 */
 	public static function getTerms() {
-		return get_terms(array(
-			'taxonomy'	=> static::getPostType() . 's_category',
-			'hide_empty' => false,
-		));
+		$terms = get_terms(
+			array(
+				'taxonomy'   => static::getTaxonomyName(),
+				'hide_empty' => false,
+			)
+		);
+
+		if ( is_wp_error( $terms ) ) {
+			return [];
+		}
+
+		return $terms;
 	}
 	/**
 	 * @return string
@@ -129,14 +141,19 @@ abstract class BookablePost extends PostRepository {
 	abstract protected static function getPostType();
 
 	/**
+	 * @return string
+	 */
+	abstract protected static function getTaxonomyName();
+
+	/**
 	 * Returns cb-posts for a user (respects author and assigned admins).
 	 *
 	 * THIS METHOD DOES NOT SEEM TO BE USED ANYWHERE.
 	 *
-	 * @param $userId
-	 * @param false $asModel - Wether the posts should be returned as their respective model class or as WP_Post
+	 * @param int  $userId
+	 * @param bool $asModel - Whether the posts should be returned as their respective model class or as WP_Post
 	 *
-	 * @return array
+	 * @return array<int, int|WP_Post|\CommonsBooking\Model\Location|\CommonsBooking\Model\Item>
 	 */
 	public static function getByUserId( $userId, bool $asModel = false ): array {
 		$cbPosts = [];
@@ -189,6 +206,7 @@ abstract class BookablePost extends PostRepository {
 
 	/**
 	 * Will get the class name of the model class that belongs to this post type.
+	 *
 	 * @return mixed
 	 */
 	abstract protected static function getModelClass();
@@ -196,20 +214,19 @@ abstract class BookablePost extends PostRepository {
 	/**
 	 * Returns an array of CB item post objects
 	 *
+	 * @param array<string, mixed> $args WP Post args
+	 * @param bool                 $bookable
 	 *
-	 * @param array $args WP Post args
-	 * @param bool $bookable
-	 *
-	 * @return array
+	 * @return \CommonsBooking\Model\Location[]|\CommonsBooking\Model\Item[]
 	 */
-	public static function get( array $args = array(), bool $bookable = false ) {
+	public static function get( array $args = array(), bool $bookable = false ): array {
 		$posts             = [];
 		$args['post_type'] = static::getPostType();
-		$args['nopaging'] = true;
-		
+		$args['nopaging']  = true;
+
 		// Add custom taxonomy filter
 		if ( array_key_exists( 'category_slug', $args ) ) {
-			$args['taxonomy'] = static::getPostType() . 's_category';
+			$args['taxonomy'] = static::getTaxonomyName();
 			$args['term']     = $args['category_slug'];
 			unset( $args['category_slug'] );
 		}
@@ -251,15 +268,15 @@ abstract class BookablePost extends PostRepository {
 	 * Returns related object based on bookable post.
 	 * Example: We'd like to have the items bookable at a specific location. With this function we are able to get them.
 	 *
-	 * @param $postId
-	 * @param $originType
-	 * @param $relatedType
-	 * @param bool $bookable
+	 * @param int|WP_Post $postId
+	 * @param string      $originType a string with the origin type, not the complete cpt but 'item' or 'location'
+	 * @param string      $relatedType a string of either 'item' or 'location'
+	 * @param bool        $bookable
 	 *
-	 * @return int[] Array of post ids
+	 * @return \CommonsBooking\Model\Location[] | \CommonsBooking\Model\Item[]
 	 * @throws Exception
 	 */
-	protected static function getByRelatedPost( $postId, $originType, $relatedType, bool $bookable = false ): array {
+	protected static function getByRelatedPost( int|WP_Post $postId, string $originType, string $relatedType, bool $bookable = false ): array {
 
 		if ( ! in_array( $originType, self::$relationalTypes ) || ! in_array( $relatedType, self::$relationalTypes ) ) {
 			throw new Exception( 'invalid type submitted' );
@@ -299,13 +316,13 @@ abstract class BookablePost extends PostRepository {
 	 * Returns array with related posts for post with post id and origin type.
 	 * Works only for locations and items!
 	 *
-	 * @param $postId
-	 * @param $originType
-	 * @param $relatedType
+	 * @param int|WP_Post $postId
+	 * @param string      $originType not the cpt but either 'item' or 'location'
+	 * @param string      $relatedType either 'item' or 'location'
 	 *
-	 * @return array
+	 * @return WP_Post[]
 	 */
-	protected static function getRelatedPosts( $postId, $originType, $relatedType ): array {
+	protected static function getRelatedPosts( int|WP_Post $postId, string $originType, string $relatedType ): array {
 		if ( $postId instanceof WP_Post ) {
 			$postId = $postId->ID;
 		}
@@ -353,5 +370,4 @@ abstract class BookablePost extends PostRepository {
 			return $relatedPosts;
 		}
 	}
-
 }
