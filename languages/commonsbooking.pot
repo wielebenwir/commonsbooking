@@ -8,11 +8,11 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-01T19:02:56+00:00\n"
+"POT-Creation-Date: 2026-12-07T15:31:58+00:00\n"
 "Project-Id-Version: Commons Booking 2.11.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commonsbooking\n"
 "X-Domain: commonsbooking\n"
-"X-Generator: WP-CLI 3.0.0\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
 #: commonsbooking.php:4
