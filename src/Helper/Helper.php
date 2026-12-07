@@ -20,8 +20,9 @@ class Helper {
 		$characters       = '0123456789abcdefghijklmnopqrstuvwxyz';
 		$charactersLength = strlen( $characters );
 		$randomString     = '';
+		// TODO: once PHP 8.3 is the minimum, replace loop with ( new \Random\Randomizer() )->getBytesFromString( $characters, (int) $length ).
 		for ( $i = 0; $i < $length; $i++ ) {
-			$randomString .= $characters[ rand( 0, $charactersLength - 1 ) ];
+			$randomString .= $characters[ random_int( 0, $charactersLength - 1 ) ];
 		}
 
 		return $randomString;

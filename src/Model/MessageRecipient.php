@@ -10,30 +10,18 @@ use WP_User;
  * This class is implemented so that we do not have to rely on the WP_User class for recipients
  * Used by @see Message::prepareMail()
  */
-class MessageRecipient {
-
-	/**
-	 * The email address of the recipient
-	 *
-	 * @var string
-	 */
-	private string $email;
-	/**
-	 * The human-readable name in the "To" field of the email
-	 *
-	 * @var string
-	 */
-	private string $niceName;
+readonly class MessageRecipient {
 
 	/**
 	 * Construct a new recipient from manually provided data
 	 *
-	 * @param string $email
-	 * @param string $niceName
+	 * @param string $email    The email address of the recipient.
+	 * @param string $niceName The human-readable name in the "To" field of the email.
 	 */
-	public function __construct( string $email, string $niceName ) {
-		$this->email    = $email;
-		$this->niceName = $niceName;
+	public function __construct(
+		private string $email,
+		private string $niceName
+	) {
 	}
 
 	/**
