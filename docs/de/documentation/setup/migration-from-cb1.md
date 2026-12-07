@@ -1,12 +1,19 @@
 #  Migration von Version 0.9.x
 
-:::danger ACHTUNG
-Mit CommonsBooking 2.12 (Veröffentlichung Anfang 2027) wird die Migration von CommonsBooking 0.9.X auf die neuste Version eingestellt.
-Alle Nutzenden von CommonsBooking 0.9.X sind dazu angehalten **zeitnah zu migrieren**, bei Fragen unterstützen wir gerne und helfen euch auch gerne bei der Migration.
+:::warning Nicht mehr unterstützt
+Dieser Teil der Dokumentation ist seit (Januar 2027) nicht mehr unterstützt und wird demnach auch nicht mehr aktiv gewartet.
+Das letzte Release von CB1 wurde mit Version [0.9.4.19](https://github.com/wielebenwir/CommonsBooking_1/tree/0.9.4.19) (April 2021) veröffentlicht.
+Nach dem eine Migration von CB1 auf CB2 damit mehr als 5 Jahre aktiv unterstützt wurde, wird die Migration nicht mehr weiter gepflegt, aber ein Migrations-Pfad offen gelassen.
 :::
 
-Die Migration von Version CB 0.9.x zu CB 2.x.x könnt ihr per Knopfdruck
-erledigen. Die Migration importiert folgende Daten:
+:::danger ACHTUNG
+Mit CommonsBooking 2.12.0 (Veröffentlichung Anfang 2027) **kann nicht direkt auf die neuste Version aktualisiert werden.**
+Es wurde die Migration von CommonsBooking 0.9.X auf die neuste Version eingestellt und es ist ab jetzt immer ein neuer manueller Zwischenschritt nötig.
+:::
+
+Die Migration von Version CB 0.9.x zu CB 2.X.X könnt ihr nur noch mit einem neuen manuellen Zwischenschritt über 2.11.4 erledigen.
+
+Die Migration importiert folgende Daten.
 
   * Artikel
   * Standorte
@@ -26,11 +33,12 @@ erledigen. Die Migration importiert folgende Daten:
 ##  1\. Vorbereitung der Migration
 
   * Erstelle ein **Backup der aktuellen Seite** (wir empfehlen das Plugin „ [ Updraft Plus ](https://de.wordpress.org/plugins/updraftplus) “)
-  * Aktualisiere dein bestehendes Commons Booking auf die neueste Version
+  * Aktualisiere dein bestehendes Commons Booking (0.9.X) auf die neueste Version
   * Gehe unter Einstellungen -> Commons Booking zum Tab “E-Mails” und kopiere dir dort die Vorlagen-Texte in einen Texteditor auf deinem Rechner (Notepad oder ähnliches). Bei der Migration können die Templates nicht übernommen werden, da das neue CommonsBooking mit anderen [ Template-Tags ](../administration/template-tags) arbeitet. Nach der Migration sind im neuen CommonsBooking dann neue Standardvorlagen aktiviert. Diese kannst du dann manuell an deine Bedürfnisse anpassen. Bitte nicht die gespeicherten Vorlagen einfach in das neue CB kopieren, da sonst die Platzhalter (Template-Tags) nicht mehr funktionieren.
   * Auf unserer [ Doku-Seite der Template-Tags ](../administration/template-tags) findest du die Namen der neuen Template-Tags und kannst mit diesen dann die Templates entsprechend anpassen.
-  * [ Installiere dir CommonsBooking 2 ](install) und aktiviere das Plugin. Du kannst die Version 2 parallel zu deiner bestehenden CommonsBooking-Installation betreiben.
-  * Wir empfehlen, währen der Migration deine Seite in einen Wartungsmodus zu versetzen, damit während der Migrations- und Testzeit keine Buchungen möglich sind, die dann evtl. in der neuen Version nicht zur Verfügung sind. Ihr könnt dazu z.B. das Plugin [ WP Maintenance Mode ](https://de.wordpress.org/plugins/wp-maintenance-mode) nutzen. Im Wartungsmodus könnt ihr selbst als Administratoren natürlich auf die Seite zugreifen und so alles testen.
+  * Lade dir CommonsBooking 2.11.4 (Manuell) über die [Wordpress Plugin (Advanced View)](https://wordpress.org/plugins/commonsbooking/advanced/) herunter (am Ende der Seite die Version 2.11.4 auswählen) oder über den folgenden Direkt-Link: <https://downloads.wordpress.org/plugin/commonsbooking.2.11.4.zip>
+  * Installiere es manuell über das "Plugin hochladen" Widget im Admin-Backend. Aktiviere nun das Plugin du kannst die Version 2 parallel zu deiner bestehenden CommonsBooking-Installation betreiben.
+  * Wir empfehlen, während der Migration deine Seite in einen Wartungsmodus zu versetzen, damit während der Migrations- und Testzeit keine Buchungen möglich sind, die dann evtl. in der neuen Version nicht zur Verfügung sind. Ihr könnt dazu z.B. das Plugin [ WP Maintenance Mode ](https://de.wordpress.org/plugins/wp-maintenance-mode) nutzen. Im Wartungsmodus könnt ihr selbst als Administratoren natürlich auf die Seite zugreifen und so alles testen.
 
 ##  2\. Migration durchführen Daten migrieren
 
@@ -41,7 +49,7 @@ Plugin „ [ Updraft Plus ](https://de.wordpress.org/plugins/updraftplus) “)
 Während des Imports aktualisiert sich die Anzahl der importierten Datensätze.
 Warte, bis du die Meldung “Migration beendet” siehst.
 
-  2. CB 2.x.x hat nun deine Daten importiert, du kannst CB 0.9.x deaktivieren.
+  2. CB 2.11.4 hat nun deine Daten importiert, du kannst CB 0.9.x deaktivieren.
 Hinweis: Wenn etwas nicht funktioniert hat, kannst du CB 0.9.x. später einfach
 wieder aktivieren und bist sozusagen direkt im vorherigen Stand.
 
@@ -71,7 +79,7 @@ Registrierungs-Seiten und -Felder anpassen
 
 * * *
 
-##  3\. Artikel-Seite anlegen
+##  5\. Artikel-Seite anlegen
 
 In CommonsBooking 2 musst du nicht mehr in den Einstellungen eine spezielle
 „Artikel“-Seite einstellen, du kannst deine Artikel-Liste ganz einfach auf
@@ -85,5 +93,8 @@ einer bestehenden Seite an gewünschter Stelle per **Shortcode** einfügen.
 
 * * *
 
-* * *
+## 6\. Neuste Plugin Version aktualisieren
+
+Da wir mit der Version 2.12.0 (Januar 2027) die Unterstützung für eine Migration von 0.9.X auf zukünftige, neuere Versionen abgeschaltet haben, musst du jetzt noch eine Aktualisierung von 2.11.4 auf die neuste Version vornehmen.
+Das kannst du über die Plugin-Konsole/Liste in Admin-Backend tun.
 

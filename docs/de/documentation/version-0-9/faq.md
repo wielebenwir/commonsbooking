@@ -1,5 +1,9 @@
 #  Häufige Fragen (Version 0.9.x)
 
+:::warning Nicht mehr unterstützt
+Seit (Januar 2027) wird dieser Teil der Dokumentation nicht mehr unterstützt. Siehe [Migration von CB1](../setup/migration-from-cb1.md).
+:::
+
 ###  **Es werden keine Emails (Registrierung, Buchung) versendet**
 
   * **Siehe in deinem SPAM-Ordner nach** . Vielleicht sind die Mails dort gelandet. Versuche in den E-Mail-Templates weniger Auszeichnungen (o.ä.) zu verwenden.
