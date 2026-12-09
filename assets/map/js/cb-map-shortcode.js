@@ -121,6 +121,8 @@ function CB_Map() {
     cb_map.render_locations = function (data, init, center_position) {
         if (data.length == 0) {
             this.messagebox.show(cb_map.translation['NO_LOCATIONS_MESSAGE']);
+        } else {
+            this.messagebox._container.style.display = 'none';
         }
 
         var that = this;

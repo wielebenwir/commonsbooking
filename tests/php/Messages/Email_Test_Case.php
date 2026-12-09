@@ -3,6 +3,7 @@
 namespace CommonsBooking\Tests\Messages;
 
 use CommonsBooking\Settings\Settings;
+use CommonsBooking\Tests\Helper\GeoHelperTest;
 use CommonsBooking\Wordpress\CustomPostType\Booking;
 use CommonsBooking\Wordpress\CustomPostType\Item;
 use CommonsBooking\Wordpress\CustomPostType\Location;
@@ -40,6 +41,8 @@ abstract class Email_Test_Case extends \WP_UnitTestCase {
 	/** @inheritdoc */
 	public function setUp(): void {
 		parent::setUp();
+		// Default case: Tests should work offline
+		GeoHelperTest::setUpGeoHelperMock( $this );
 
 		$this->userId = wp_insert_user(
 			[
