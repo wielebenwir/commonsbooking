@@ -11,15 +11,15 @@ namespace CommonsBooking\View;
  */
 class TimeframeExport {
 
-	const LOCATION_FIELD = 'location-fields';
-	const ITEM_FIELD     = 'item-fields';
-	const USER_FIELD     = 'user-fields';
+	const LOCATION_FIELD = 'locationFields';
+	const ITEM_FIELD     = 'itemFields';
+	const USER_FIELD     = 'userFields';
 
 	/**
-	 * @param $field_args
-	 * @param $field
+	 * @param array<string, mixed> $field_args
+	 * @param \CMB2_Field          $field
 	 */
-	public static function renderExportButton( $field_args, $field ) {
+	public static function renderExportButton( array $field_args, \CMB2_Field $field ): void {
 		?>
 		<div class="cmb-row cmb-type-text ">
 			<div class="cmb-th">

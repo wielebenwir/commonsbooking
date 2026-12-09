@@ -36,7 +36,7 @@ class Upgrade {
 	 *
 	 * This is so that once the upgrade from a specific version has been run, it will not be run again.
 	 *
-	 * @var array[]
+	 * @var array<string, list<array{0: class-string, 1: string}>>
 	 */
 	private static array $upgradeTasks = [
 		'2.6.0' => [
@@ -59,6 +59,9 @@ class Upgrade {
 		'2.10.5' => [
 			[ self::class, 'migrateCacheSettings' ],
 		],
+		'2.11.1' => [
+			[ self::class, 'migrateExportSettings' ],
+		],
 	];
 
 	/**
@@ -71,7 +74,7 @@ class Upgrade {
 	 *
 	 * ATTENTION: These tasks will be ignored upon new installations.
 	 *
-	 * @var array|array[]
+	 * @var array<string, list<array{0: class-string, 1: string}>>
 	 */
 	private static array $ajaxUpgradeTasks = [
 		'2.8.5' => [
@@ -173,11 +176,11 @@ class Upgrade {
 	/**
 	 * Returns an array of tasks that need to be run for this upgrade.
 	 *
-	 * @param $upgradeTasks - An associative array with the version as key and the tasks as value (array of tasks).
+	 * @param array<string, list<array{0: class-string, 1: string}>> $upgradeTasks - An associative array with the version as key and the tasks as value (array of tasks).
 	 *
-	 * @return array
+	 * @return list<array{0: class-string, 1: string}>
 	 */
-	private function getTasksForUpgrade( $upgradeTasks ): array {
+	private function getTasksForUpgrade( array $upgradeTasks ): array {
 		$tasks = [];
 		foreach ( $upgradeTasks as $version => $versionTasks ) {
 			if ( version_compare( $this->previousVersion, $version, '<' ) && version_compare( $this->currentVersion, $version, '>=' ) ) {
@@ -586,6 +589,27 @@ class Upgrade {
 				Settings::getOption( COMMONSBOOKING_PLUGIN_SLUG . '_options_advanced-options', 'cache_path' )
 			);
 			Settings::updateOption( COMMONSBOOKING_PLUGIN_SLUG . '_options_advanced-options', 'cache_adapter', 'filesystem' );
+		}
+	}
+
+	/**
+	 * In order to fix #2320 and unify the input names, the custom metadata
+	 * fields were renamed from hyphenated to camelCase. This moves them.
+	 *
+	 * @return void
+	 */
+	public static function migrateExportSettings(): void {
+		$itemFields     = Settings::getOption( 'commonsbooking_options_export', 'item-fields' );
+		$locationFields = Settings::getOption( 'commonsbooking_options_export', 'location-fields' );
+		$userFields     = Settings::getOption( 'commonsbooking_options_export', 'user-fields' );
+		if ( ! empty( $itemFields ) ) {
+			Settings::updateOption( 'commonsbooking_options_export', 'itemFields', $itemFields );
+		}
+		if ( ! empty( $locationFields ) ) {
+			Settings::updateOption( 'commonsbooking_options_export', 'locationFields', $locationFields );
+		}
+		if ( ! empty( $userFields ) ) {
+			Settings::updateOption( 'commonsbooking_options_export', 'userFields', $userFields );
 		}
 	}
 }

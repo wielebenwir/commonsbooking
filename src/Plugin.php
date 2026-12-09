@@ -10,13 +10,13 @@ use CommonsBooking\Map\LocationMapAdmin;
 use CommonsBooking\Map\SearchShortcode;
 use CommonsBooking\Model\Booking;
 use CommonsBooking\Model\BookingCode;
+use CommonsBooking\Repository\BookingCodes;
 use CommonsBooking\Service\BookingRuleApplied;
 use CommonsBooking\Service\Cache;
-use CommonsBooking\Service\Scheduler;
 use CommonsBooking\Service\iCalendar;
+use CommonsBooking\Service\Scheduler;
 use CommonsBooking\Service\Upgrade;
 use CommonsBooking\Settings\Settings;
-use CommonsBooking\Repository\BookingCodes;
 use CommonsBooking\View\Dashboard;
 use CommonsBooking\View\MassOperations;
 use CommonsBooking\Wordpress\CustomPostType\CustomPostType;
@@ -28,6 +28,7 @@ use CommonsBooking\Wordpress\CustomPostType\Timeframe;
 use CommonsBooking\Wordpress\Options\AdminOptions;
 use CommonsBooking\Wordpress\Options\OptionsTab;
 use CommonsBooking\Wordpress\PostStatus\PostStatus;
+use CommonsBooking\Wordpress\Service\WPPrivacyPersonalDataExporter;
 
 /**
  * @since 2.10 removed saveOptionsActions, the transient commonsbooking_options_saved which is used in
@@ -46,8 +47,10 @@ class Plugin {
 
 	/**
 	 * Plugin activation tasks.
+	 *
+	 * @return void
 	 */
-	public static function activation() {
+	public static function activation(): void {
 		// Register custom user roles (e.g. cb_manager)
 		self::addCustomUserRoles();
 
@@ -62,8 +65,10 @@ class Plugin {
 
 	/**
 	 * Plugin deactivation tasks.
+	 *
+	 * @return void
 	 */
-	public static function deactivation() {
+	public static function deactivation(): void {
 		do_action( Scheduler::UNSCHEDULER_HOOK );
 	}
 
@@ -85,7 +90,7 @@ class Plugin {
 	 *
 	 * @return void
 	 */
-	public static function addCPTRoleCaps() {
+	public static function addCPTRoleCaps(): void {
 		// admins are allowed to see all custom post types
 		$adminAllowedCPT     = self::getCustomPostTypes();
 		$CBManagerAllowedCPT = self::getCBManagerCustomPostTypes();
@@ -106,9 +111,11 @@ class Plugin {
 	/**
 	 * Returns needed roles and caps for specific roles
 	 *
-	 * @return bool[][]
+	 * @param string|null $roleName role to return the mapping for, or null for all roles
+	 *
+	 * @return array<string, array<string, bool>>
 	 */
-	public static function getRoleCapMapping( $roleName = null ) {
+	public static function getRoleCapMapping( ?string $roleName = null ): array {
 		if ( $roleName === null ) {
 			return [
 				// We deliberately don't use the getManagerRoles from the UserRepository here, because the custom roles should be able to define their own permissions
@@ -132,8 +139,10 @@ class Plugin {
 
 	/**
 	 * Adds cb user roles to WordPress.
+	 *
+	 * @return void
 	 */
-	public static function addCustomUserRoles() {
+	public static function addCustomUserRoles(): void {
 		foreach ( self::getRoleCapMapping() as $roleName => $caps ) {
 			$role = get_role( $roleName );
 			if ( ! $role ) {
@@ -246,7 +255,7 @@ class Plugin {
 	/**
 	 * Tests if a given post belongs to our CPTs
 	 *
-	 * @param $post int|\WP_Post - post id or post object
+	 * @param int|\WP_Post|\CommonsBooking\Model\CustomPost|null $post - post id, post object, model or null (e.g. an unset global $post)
 	 *
 	 * @return bool
 	 */
@@ -281,9 +290,12 @@ class Plugin {
 	/**
 	 * Adds permissions to edit custom post types for specified role.
 	 *
-	 * @param $postType
+	 * @param string $postType the custom post type slug
+	 * @param string $roleName the role to add the capabilities to
+	 *
+	 * @return void
 	 */
-	protected static function addRoleCaps( $postType, $roleName ) {
+	protected static function addRoleCaps( string $postType, string $roleName ): void {
 		// Add the roles you'd like to administer the custom post types
 		$roles = array_keys( self::getRoleCapMapping( $roleName ) );
 
@@ -322,7 +334,12 @@ class Plugin {
 		}
 	}
 
-	public static function admin_init() {
+	/**
+	 * Runs admin initialization tasks.
+	 *
+	 * @return void
+	 */
+	public static function admin_init(): void {
 		// check if we have a new version and run tasks
 		Upgrade::runTasksAfterUpdate();
 
@@ -340,8 +357,10 @@ class Plugin {
 
 	/**
 	 * Adds menu pages.
+	 *
+	 * @return void
 	 */
-	public static function addMenuPages() {
+	public static function addMenuPages(): void {
 		// Dashboard
 		add_menu_page(
 			'Commons Booking',
@@ -384,7 +403,7 @@ class Plugin {
 				esc_html__( 'Item Categories', 'commonsbooking' ),
 				esc_html__( 'Item Categories', 'commonsbooking' ),
 				'manage_' . COMMONSBOOKING_PLUGIN_SLUG,
-				admin_url( 'edit-tags.php' ) . '?taxonomy=' . Item::getTaxonomyName(),
+				admin_url( 'edit-tags.php' ) . '?taxonomy=' . Item::getTaxonomyName() . '&post_type=' . Item::getPostType(),
 				''
 			);
 
@@ -394,7 +413,7 @@ class Plugin {
 				esc_html__( 'Location Categories', 'commonsbooking' ),
 				esc_html__( 'Location Categories', 'commonsbooking' ),
 				'manage_' . COMMONSBOOKING_PLUGIN_SLUG,
-				admin_url( 'edit-tags.php' ) . '?taxonomy=' . Location::getTaxonomyName(),
+				admin_url( 'edit-tags.php' ) . '?taxonomy=' . Location::getTaxonomyName() . '&post_type=' . Location::getPostType(),
 				''
 			);
 
@@ -469,8 +488,10 @@ class Plugin {
 
 	/**
 	 * Registers custom post types.
+	 *
+	 * @return void
 	 */
-	public static function registerCustomPostTypes() {
+	public static function registerCustomPostTypes(): void {
 		foreach ( self::getCustomPostTypeObjects() as $customPostType ) {
 			$cptArgs = $customPostType->getArgs();
 			// make export possible when using WP_DEBUG, this allows us to use the export feature for creating new E2E tests
@@ -485,8 +506,10 @@ class Plugin {
 
 	/**
 	 * Registers additional post statuses.
+	 *
+	 * @return void
 	 */
-	public static function registerPostStates() {
+	public static function registerPostStates(): void {
 		foreach ( Booking::$bookingStates as $bookingState ) {
 			new PostStatus( $bookingState, __( ucfirst( $bookingState ), 'commonsbooking' ) );
 		}
@@ -495,8 +518,10 @@ class Plugin {
 	/**
 	 * Renders error for backend_notice.
 	 * TODO refactor this using the AdminMessage type
+	 *
+	 * @return void
 	 */
-	public static function renderError() {
+	public static function renderError(): void {
 		$errorTypes = [
 			Model\Timeframe::ERROR_TYPE,
 			Model\Timeframe::ORPHANED_TYPE,
@@ -536,8 +561,10 @@ class Plugin {
 
 	/**
 	 * Enable Legacy CB1 profile fields.
+	 *
+	 * @return void
 	 */
-	public static function maybeEnableCB1UserFields() {
+	public static function maybeEnableCB1UserFields(): void {
 		$enabled = Settings::getOption( 'commonsbooking_options_migration', 'enable-cb1-user-fields' );
 		if ( $enabled == 'on' ) {
 			new CB1UserFields();
@@ -546,8 +573,10 @@ class Plugin {
 
 	/**
 	 * Register Admin-Options
+	 *
+	 * @return void
 	 */
-	public static function registerAdminOptions() {
+	public static function registerAdminOptions(): void {
 		$options_array = include COMMONSBOOKING_PLUGIN_DIR . '/includes/OptionsArray.php';
 		foreach ( $options_array as $tab_id => $tab ) {
 			new OptionsTab( $tab_id, $tab );
@@ -558,6 +587,11 @@ class Plugin {
 	 * Version string for a packaged asset (from dist.json when present, else '0').
 	 */
 	private static function packagedVersion( string $key ): string {
+		// always reload assets when WP_DEBUG is active
+		if ( WP_DEBUG ) {
+			return strval( time() );
+		}
+
 		static $versions = null;
 		if ( $versions === null ) {
 			$path     = COMMONSBOOKING_PLUGIN_DIR . 'assets/packaged/dist.json';
@@ -567,7 +601,12 @@ class Plugin {
 		return $versions[ $key ] ?? '0';
 	}
 
-	public static function registerScriptsAndStyles() {
+	/**
+	 * Registers the plugin scripts and styles.
+	 *
+	 * @return void
+	 */
+	public static function registerScriptsAndStyles(): void {
 		$base = COMMONSBOOKING_PLUGIN_ASSETS_URL . 'packaged/';
 
 		// spin.js
@@ -702,46 +741,30 @@ class Plugin {
 			[ 'cb-leaflet', 'cb-leaflet-markercluster' ],
 			self::packagedVersion( '@commonsbooking/frontend' )
 		);
+		// litepicker
+		wp_register_script(
+			'cb-litepicker',
+			$base . 'litepicker/litepicker.js',
+			[],
+			self::packagedVersion( 'litepicker' )
+		);
 	}
 
-	public function registerShortcodes() {
+	/**
+	 * Registers the plugin shortcodes.
+	 *
+	 * @return void
+	 */
+	public function registerShortcodes(): void {
 		add_shortcode( 'cb_search', array( SearchShortcode::class, 'execute' ) );
 	}
 
 	/**
-	 * Registers all user data exporters ({@link https://developer.wordpress.org/plugins/privacy/adding-the-personal-data-exporter-to-your-plugin/}).
-	 *
-	 * @param array $exporters
-	 *
-	 * @return mixed
-	 */
-	public static function registerUserDataExporters( $exporters ) {
-		$exporters[ COMMONSBOOKING_PLUGIN_SLUG ] = array(
-			'exporter_friendly_name' => __( 'CommonsBooking Bookings', 'commonsbooking' ),
-			'callback'               => array( \CommonsBooking\Wordpress\CustomPostType\Booking::class, 'exportUserBookingsByEmail' ),
-		);
-		return $exporters;
-	}
-
-	/**
-	 * Registers all user data erasers ({@link https://developer.wordpress.org/plugins/privacy/adding-the-personal-data-eraser-to-your-plugin/}).
-	 *
-	 * @param $erasers
-	 *
-	 * @return mixed
-	 */
-	public static function registerUserDataErasers( $erasers ) {
-		$erasers[ COMMONSBOOKING_PLUGIN_SLUG ] = array(
-			'eraser_friendly_name' => __( 'CommonsBooking Bookings', 'commonsbooking' ),
-			'callback'             => array( \CommonsBooking\Wordpress\CustomPostType\Booking::class, 'removeUserBookingsByEmail' ),
-		);
-		return $erasers;
-	}
-
-	/**
 	 *  Init hooks.
+	 *
+	 * @return void
 	 */
-	public function init() {
+	public function init(): void {
 		do_action( 'cmb2_init' );
 
 		// Enable CB1 User Fields (needed in case of migration from cb 0.9.x)
@@ -824,10 +847,9 @@ class Plugin {
 		);
 
 		// hook into WordPress personal data exporter
-		add_filter( 'wp_privacy_personal_data_exporters', array( $this, 'registerUserDataExporters' ) );
-
+		add_filter( 'wp_privacy_personal_data_exporters', array( WPPrivacyPersonalDataExporter::class, 'registerUserDataExporters' ) );
 		// hook into WordPress personal data eraser
-		add_filter( 'wp_privacy_personal_data_erasers', array( $this, 'registerUserDataErasers' ) );
+		add_filter( 'wp_privacy_personal_data_erasers', array( WPPrivacyPersonalDataExporter::class, 'registerUserDataErasers' ) );
 
 		// iCal rewrite
 		iCalendar::initRewrite();
@@ -841,7 +863,7 @@ class Plugin {
 	 *
 	 * @return void
 	 */
-	public function commonsbooking_load_textdomain() {
+	public function commonsbooking_load_textdomain(): void {
 		/**
 		 * We want to ensure that new translations are available directly after update
 		 * so we load the local translation first if its available, otherwise we use the load_plugin_textdomain
@@ -863,13 +885,15 @@ class Plugin {
 	 *
 	 * @TODO: Add test if cache is cleared correctly.
 	 *
-	 * @param $post_id
-	 * @param $post
-	 * @param $update
+	 * @param int      $post_id the post ID
+	 * @param \WP_Post $post    the post object
+	 * @param bool     $update  whether this is an existing post being updated
+	 *
+	 * @return void
 	 *
 	 * @throws \CommonsBooking\Psr\Cache\InvalidArgumentException
 	 */
-	public function savePostActions( $post_id, $post, $update ) {
+	public function savePostActions( int $post_id, \WP_Post $post, bool $update ): void {
 		if ( ! self::isPostCustomPostType( $post ) ) {
 			return;
 		}
@@ -883,7 +907,9 @@ class Plugin {
 	}
 
 	/**
-	 * @return array
+	 * Returns the post type labels of all custom post types.
+	 *
+	 * @return string[]
 	 */
 	public static function getCustomPostTypesLabels(): array {
 		return [
@@ -901,8 +927,10 @@ class Plugin {
 	 */
 	/**
 	 * Function to register our new routes from the controller.
+	 *
+	 * @return false|null false when the API is not activated, null otherwise
 	 */
-	public function initRoutes() {
+	public function initRoutes(): ?bool {
 		// Check if API is activated in settings
 		$api_activated = Settings::getOption( 'commonsbooking_options_api', 'api-activated' );
 		if ( $api_activated != 'on' ) {
@@ -932,6 +960,8 @@ class Plugin {
 				}
 			}
 		);
+
+		return null;
 	}
 
 	/**
@@ -942,8 +972,10 @@ class Plugin {
 	 *    @see \CommonsBooking\View\BookingCodes::renderTable()
 	 * - Hook appropriate function to button that sends out emails with booking codes to the station.
 	 *   @see \CommonsBooking\View\BookingCodes::renderDirectEmailRow()
+	 *
+	 * @return void
 	 */
-	public function initBookingcodes() {
+	public function initBookingcodes(): void {
 		add_action( 'admin_action_cb_download-bookingscodes-csv', array( View\BookingCodes::class, 'renderCSV' ), 10, 0 );
 		add_action( 'admin_action_cb_email-bookingcodes', array( View\BookingCodes::class, 'emailCodes' ), 10, 0 );
 	}
@@ -951,11 +983,11 @@ class Plugin {
 	/**
 	 * Fixes highlighting issue for cpt views.
 	 *
-	 * @param $parent_file
+	 * @param string $parent_file the parent file slug
 	 *
 	 * @return string
 	 */
-	public function setParentFile( $parent_file ): string {
+	public function setParentFile( string $parent_file ): string {
 		global $current_screen;
 
 		// Set 'cb-dashboard' as parent for cb post types
@@ -988,11 +1020,11 @@ class Plugin {
 	/**
 	 * Appends view data to content.
 	 *
-	 * @param $content
+	 * @param string $content the post content
 	 *
 	 * @return string
 	 */
-	public function getTheContent( $content ): string {
+	public function getTheContent( string $content ): string {
 		// Check if we're inside the main loop in a single post page.
 		if ( is_single() && in_the_loop() && is_main_query() ) {
 			global $post;
@@ -1006,16 +1038,25 @@ class Plugin {
 		return $content;
 	}
 
-	public function registerUserWidget() {
+	/**
+	 * Registers the user widget.
+	 *
+	 * @return void
+	 */
+	public function registerUserWidget(): void {
 		register_widget( '\CommonsBooking\Wordpress\Widget\UserWidget' );
 	}
 
 
 	/**
-	 * @deprecated 2.11.1 Custom listing image sizes will be removed probably in 2.12.0
+	 * Registers additional image sizes.
+	 *
+   * @deprecated 2.12.0 Custom listing image sizes will be removed probably in 2.13.0
 	 *             @see https://github.com/commonsbooking/commonsbooking/issues/1066
+   *
+	 * @return void
 	 */
-	function AddImageSizes() {
+	function AddImageSizes(): void {
 
 		_deprecated_function( __METHOD__, '2.11.1' );
 

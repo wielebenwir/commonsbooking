@@ -3,6 +3,7 @@
 namespace CommonsBooking\Wordpress\CustomPostType;
 
 use CommonsBooking\Exception\BookingDeniedException;
+use CommonsBooking\Exception\PostException;
 use CommonsBooking\Exception\TimeframeInvalidException;
 use CommonsBooking\Helper\Helper;
 use CommonsBooking\Messages\BookingMessage;
@@ -53,6 +54,23 @@ class Booking extends Timeframe {
 		// Set Tepmlates
 		add_filter( 'the_content', array( $this, 'getTemplate' ) );
 
+		// prevent bookings from being retrieved through query vars in a plain request
+		add_filter(
+			'request',
+			function ( $query_vars ) {
+				if (
+					isset( $query_vars['post_type'] )
+					&& self::$postType === $query_vars['post_type']
+					&& empty( $query_vars['name'] )
+					&& empty( $query_vars['p'] )
+					&& ! commonsbooking_isCurrentUserAdmin()
+				) {
+					$query_vars['error'] = '404';
+				}
+				return $query_vars;
+			}
+		);
+
 		// Listing of bookings for current user
 		add_shortcode( 'cb_bookings', array( \CommonsBooking\View\Booking::class, 'shortcode' ) );
 
@@ -78,7 +96,7 @@ class Booking extends Timeframe {
 	 * @param  mixed $update
 	 * @return void
 	 */
-	public function savePost( $post_id, $post = null, $update = null ) {
+	public function savePost( $post_id, $post = null, $update = null ): void {
 		global $pagenow;
 
 		$post            = $post ?? get_post( $post_id );
@@ -130,7 +148,7 @@ class Booking extends Timeframe {
 			// run validation only on new posts (the submit button is only available on new posts)
 			if ( array_key_exists( self::SUBMIT_BUTTON_ID, $_REQUEST ) ) {
 				try {
-					$booking = new \CommonsBooking\Model\Booking( $post_id );
+					$booking = \CommonsBooking\Repository\Booking::getPostById( $post_id );
 					$booking->isValid();
 					wp_update_post(
 						array(
@@ -160,8 +178,16 @@ class Booking extends Timeframe {
 
 			// if we just created a new confirmed booking we trigger the confirmation mail
 			if ( $post_status == 'confirmed' ) {
-				$booking_msg = new BookingMessage( $post_id, $post_status );
-				$booking_msg->triggerMail();
+				try {
+					$booking_msg = new BookingMessage( $post_id, $post_status );
+					$booking_msg->triggerMail();
+				} catch ( PostException $e ) {
+					set_transient(
+						\CommonsBooking\Model\Booking::ERROR_TYPE,
+						nl2br( commonsbooking_sanitizeHTML( $e->getMessage() ) ),
+						30 // Expires very quickly, so that outdated messsages will not be shown to the user
+					);
+				}
 			}
 		}
 	}
@@ -169,9 +195,11 @@ class Booking extends Timeframe {
 	/**
 	 * Handles frontend save-Request for timeframe.
 	 *
+	 * @return void
+	 *
 	 * @throws BookingDeniedException - if booking is not allowed, contains translated error message for the user
 	 */
-	public static function handleFormRequest() {
+	public static function handleFormRequest(): void {
 		if (
 			function_exists( 'wp_verify_nonce' ) &&
 			isset( $_REQUEST[ static::getWPNonceId() ] ) &&
@@ -346,6 +374,10 @@ class Booking extends Timeframe {
 
 		// New booking
 		if ( empty( $booking ) ) {
+			if ( $post_status !== 'unconfirmed' ) {
+				// New bookings always have to be unconfirmed
+				throw new BookingDeniedException( __( 'Invalid booking request. Please try again.', 'commonsbooking' ) );
+			}
 			$postarr['post_name']  = Helper::generateRandomString();
 			$postarr['meta_input'] = array(
 				\CommonsBooking\Model\Timeframe::META_LOCATION_ID   => $locationId,
@@ -414,13 +446,15 @@ class Booking extends Timeframe {
 	 * Multi grid size
 	 * We need to save the grid size for timeframes with full slot grid.
 	 *
-	 * @param $postId
-	 * @param $locationId
-	 * @param $itemId
-	 * @param $startDate
-	 * @param $endDate
+	 * @param int $postId
+	 * @param int $locationId
+	 * @param int $itemId
+	 * @param int $startDate
+	 * @param int $endDate
+	 *
+	 * @return void
 	 */
-	private static function saveGridSizes( $postId, $locationId, $itemId, $startDate, $endDate ): void {
+	private static function saveGridSizes( int $postId, int $locationId, int $itemId, int $startDate, int $endDate ): void {
 		$startTimeFrame = \CommonsBooking\Repository\Timeframe::getByLocationItemTimestamp( $locationId, $itemId, $startDate );
 		if ( $startTimeFrame && ! $startTimeFrame->isFullDay() && $startTimeFrame->getGrid() == 0 ) {
 			update_post_meta(
@@ -497,11 +531,13 @@ class Booking extends Timeframe {
 	/**
 	 * Is triggered when post gets updated. Currently used to send notifications regarding bookings.
 	 *
-	 * @param $post_ID
-	 * @param $post_after
-	 * @param $post_before
+	 * @param int      $post_ID
+	 * @param \WP_Post $post_after
+	 * @param \WP_Post $post_before
+	 *
+	 * @return void
 	 */
-	public function postUpdated( $post_ID, $post_after, $post_before ) {
+	public function postUpdated( int $post_ID, \WP_Post $post_after, \WP_Post $post_before ): void {
 
 		if ( ! $this->hasRunBefore( __FUNCTION__ ) ) {
 			$isBooking = get_post_meta( $post_ID, 'type', true ) == Timeframe::BOOKING_ID;
@@ -515,7 +551,7 @@ class Booking extends Timeframe {
 					)
 				) {
 					if ( $post_after->post_status == 'canceled' ) {
-						$booking = new \CommonsBooking\Model\Booking( $post_ID );
+						$booking = \CommonsBooking\Repository\Booking::getPostById( $post_ID );
 						$booking->cancel();
 					} else {
 						$booking_msg = new BookingMessage( $post_ID, $post_after->post_status );
@@ -529,9 +565,9 @@ class Booking extends Timeframe {
 	/**
 	 * Returns CPT arguments.
 	 *
-	 * @return array
+	 * @return array<string, mixed> array of arguments compatible with register_post_type
 	 */
-	public function getArgs() {
+	public function getArgs(): array {
 		$labels = array(
 			'name'                  => esc_html__( 'Bookings', 'commonsbooking' ),
 			'singular_name'         => esc_html__( 'Booking', 'commonsbooking' ),
@@ -713,8 +749,10 @@ class Booking extends Timeframe {
 
 	/**
 	 * Registers metaboxes for cpt.
+	 *
+	 * @return void
 	 */
-	public function registerMetabox() {
+	public function registerMetabox(): void {
 		// do not render the metabox if the user is on the login page (not yet logged in)
 		if ( ! is_user_logged_in() ) {
 			return;
@@ -735,9 +773,9 @@ class Booking extends Timeframe {
 	/**
 	 * Returns custom (meta) fields for Costum Post Type Timeframe.
 	 *
-	 * @return array
+	 * @return array<array<string, mixed>>
 	 */
-	protected function getCustomFields() {
+	protected function getCustomFields(): array {
 		// We need static types, because german month names dont't work for datepicker
 		$dateFormat = 'd/m/Y';
 		if ( str_starts_with( get_locale(), 'de_' ) ) {
@@ -923,162 +961,15 @@ class Booking extends Timeframe {
 	/**
 	 * Displays a permanent admin-notice if booking overlaps
 	 *
+	 * @param \WP_Post $post
+	 *
 	 * @return void
 	 */
-	public function displayOverlappingBookingNotice( $post ) {
+	public function displayOverlappingBookingNotice( \WP_Post $post ): void {
 
 		if ( get_transient( 'commonsbooking_booking_validation_failed_' . $post->ID ) ) {
 			echo commonsbooking_sanitizeHTML( get_transient( 'commonsbooking_booking_validation_failed_' . $post->ID ) );
 		}
-	}
-
-	/**
-	 * Export user bookings using the supplied email. This is for integration with the WordPress personal data exporter.
-	 *
-	 * @param string $emailAddress
-	 * @param $page
-	 *
-	 * @return array
-	 */
-	public static function exportUserBookingsByEmail( string $emailAddress, $page = 1 ): array {
-		$page         = intval( $page );
-		$itemsPerPage = 10;
-		$exportItems  = array();
-		// The internal group ID used by WordPress to group the data exported by this exporter.
-		$groupID    = 'bookings';
-		$groupLabel = __( 'CommonsBooking Bookings', 'commonsbooking' );
-
-		$user = get_user_by( 'email', $emailAddress );
-		if ( ! $user ) {
-			return array(
-				'data' => $exportItems,
-				'done' => true,
-			);
-		}
-		$bookings = \CommonsBooking\Repository\Booking::getForUserPaginated( $user, $page, $itemsPerPage );
-		if ( ! $bookings ) {
-			return array(
-				'data' => $exportItems,
-				'done' => true,
-			);
-		}
-		foreach ( $bookings as $booking ) {
-			$bookingID = $booking->ID;
-			// exclude bookings that the user is eligible to see but are not their own
-			// we are only concerned about one user's personal data
-			if ( $booking->getUserData()->user_email !== $emailAddress ) {
-				continue;
-			}
-			$bookingData = [
-				[
-					'name'  => __( 'Booking start', 'commonsbooking' ),
-					'value' => $booking->pickupDatetime(),
-				],
-				[
-					'name'  => __( 'Booking end', 'commonsbooking' ),
-					'value' => $booking->returnDatetime(),
-				],
-				[
-					'name'  => __( 'Time of booking', 'commonsbooking' ),
-					'value' => Helper::FormattedDateTime( get_post_timestamp( $bookingID ) ),
-				],
-				[
-					'name'  => __( 'Status', 'commonsbooking' ),
-					'value' => $booking->getStatus(),
-				],
-				[
-					'name'  => __( 'Booking code', 'commonsbooking' ),
-					'value' => $booking->getBookingCode(),
-				],
-				[
-					'name'  => __( 'Comment', 'commonsbooking' ),
-					'value' => $booking->returnComment(),
-				],
-				[
-					'name'  => __( 'Location', 'commonsbooking' ),
-					'value' => $booking->getLocation()->post_title,
-				],
-				[
-					'name'  => __( 'Item', 'commonsbooking' ),
-					'value' => $booking->getItem()->post_title,
-				],
-				[
-					'name'  => __( 'Time of cancellation', 'commonsbooking' ),
-					'value' => $booking->getMeta( 'cancellation_time' ) ? Helper::FormattedDateTime( $booking->getMeta( 'cancellation_time' ) ) : '',
-				],
-				[
-					'name'  => __( 'Admin booking by', 'commonsbooking' ),
-					'value' => $booking->getMeta( 'admin_booking_id' ) ? get_user_by( 'id', $booking->getMeta( 'admin_booking_id' ) )->display_name : '',
-				],
-			];
-
-			$exportItems[] = [
-				'group_id'    => $groupID,
-				'group_label' => $groupLabel,
-				'item_id'     => $bookingID,
-				'data'        => $bookingData,
-			];
-		}
-		$done = count( $bookings ) < $itemsPerPage;
-		return array(
-			'data' => $exportItems,
-			'done' => $done,
-		);
-	}
-
-	/**
-	 * Remove user bookings using the supplied email. This is for integration with the WordPress personal data eraser.
-	 *
-	 * @param string $emailAddress The email address
-	 * @param $page This parameter has no real use in this function, we just use it to stick to WordPress expected parameters.
-	 *
-	 * @return array
-	 */
-	public static function removeUserBookingsByEmail( string $emailAddress, $page = 1 ): array {
-		// we reset the page to 1, because we are deleting our results as we go. Therefore, increasing the page number would skip some results.
-		$page         = 1;
-		$itemsPerPage = 10;
-		$removedItems = false;
-
-		$user = get_user_by( 'email', $emailAddress );
-		if ( ! $user ) {
-			return array(
-				'items_removed'  => $removedItems,
-				'items_retained' => false,
-				'messages'       => array(),
-				'done'           => true,
-			);
-		}
-		$bookings = \CommonsBooking\Repository\Booking::getForUserPaginated( $user, $page, $itemsPerPage );
-		if ( ! $bookings ) {
-			return array(
-				'items_removed'  => $removedItems,
-				'items_retained' => false,
-				'messages'       => array(),
-				'done'           => true,
-			);
-		}
-		foreach ( $bookings as $booking ) {
-			$bookingID = $booking->ID;
-			// exclude bookings that the user is eligible to see but are not their own
-			// we are only concerned about one user's personal data
-			if ( $booking->getUserData()->user_email !== $emailAddress ) {
-				continue;
-			}
-			// Cancel the booking before deletion so that status change emails are sent
-			$booking->cancel();
-			// Delete the booking
-			wp_delete_post( $bookingID, true );
-			$removedItems = true;
-		}
-
-		$done = count( $bookings ) < $itemsPerPage;
-		return array(
-			'items_removed'  => $removedItems,
-			'items_retained' => false, // always false, we don't retain any data
-			'messages'       => array(),
-			'done'           => $done,
-		);
 	}
 
 	/**
