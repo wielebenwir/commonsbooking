@@ -103,8 +103,15 @@ abstract class BenchmarkCase {
 			return;
 		}
 
-		self::$fixtureOwner->hydrateSharedPostIds();
-		self::$fixtureOwner->tearDownAllPosts();
+		// Bulk delete instead of wp_delete_post() per post
+		global $wpdb;
+		$postIds = array_map( 'intval', array_merge( ...array_values( self::$sharedPostIds ) ) );
+		foreach ( array_chunk( $postIds, 1000 ) as $chunk ) {
+			$in = implode( ',', $chunk );
+			$wpdb->query( "DELETE FROM {$wpdb->postmeta} WHERE post_id IN ($in)" );
+			$wpdb->query( "DELETE FROM {$wpdb->posts} WHERE ID IN ($in)" );
+		}
+		wp_cache_flush();
 		remove_filter( 'commonsbooking_disableCache', '__return_true' );
 	}
 

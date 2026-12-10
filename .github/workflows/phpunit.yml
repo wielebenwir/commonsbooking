@@ -36,6 +36,11 @@ jobs:
           - { name: 'latest', version: 'latest' }
           - { name: 'minimum', version: '5.9' }
           - { name: 'trunk', version: 'trunk' }
+        include:
+          # marks the single job that runs the external-http group on release pushes
+          - php: '8.4'
+            core: { name: 'latest', version: 'latest' }
+            external_http: true
 
     steps:
     - uses: actions/checkout@v7
@@ -81,6 +86,11 @@ jobs:
       run: |
         composer dump-autoload -o
         php vendor/bin/phpunit
+
+    # external-http is excluded in phpunit.xml.dist; run it once per release push
+    - name: Run external-http tests (release only) without overwriting full-suite coverage
+      if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/release/') && matrix.external_http
+      run: php vendor/bin/phpunit --group external-http --no-coverage
 
     - name: Upload coverage reports to Codecov
       uses: codecov/codecov-action@v7

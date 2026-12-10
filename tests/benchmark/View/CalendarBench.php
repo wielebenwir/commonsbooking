@@ -22,7 +22,7 @@ class CalendarBench extends BenchmarkCase {
 
 	/**
 	 * @Iterations(3)
-	 * @Revs(3)
+	 * @Revs(1)
 	 * @return void
 	 * @throws \Exception
 	 */

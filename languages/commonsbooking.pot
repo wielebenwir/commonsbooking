@@ -2,40 +2,40 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Commons Booking 2.11.3\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commonsbooking\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-17T00:06:49+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-07T15:31:58+00:00\n"
+"Project-Id-Version: Commons Booking 2.11.4\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commonsbooking\n"
 "X-Domain: commonsbooking\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: commonsbooking.php
+#: commonsbooking.php:4
 msgid "Commons Booking"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: commonsbooking.php
+#: commonsbooking.php:8
 msgid "https://commonsbooking.org"
 msgstr ""
 
 #. Description of the plugin
-#: commonsbooking.php
+#: commonsbooking.php:9
 msgid "A WordPress plugin for the management and booking of common goods."
 msgstr ""
 
 #. Author of the plugin
-#: commonsbooking.php
+#: commonsbooking.php:10
 msgid "wielebenwir e.V."
 msgstr ""
 
 #. Author URI of the plugin
-#: commonsbooking.php
+#: commonsbooking.php:11
 msgid "https://wielebenwir.de/"
 msgstr ""
 

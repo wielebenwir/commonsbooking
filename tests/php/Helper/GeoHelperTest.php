@@ -51,6 +51,12 @@ class GeoHelperTest extends BaseTestCase {
 		$this->assertThatKarlMarxLocationIsProperlyGeoCoded( $address );
 	}
 
+	/**
+	 * Calls the real Nominatim server, skipped by default by the WP test bootstrap.
+	 * Run with: phpunit --group external-http
+	 *
+	 * @group external-http
+	 */
 	public function testThatGeoCoding_worksOnline() {
 		GeoHelper::resetGeoCoder();
 
