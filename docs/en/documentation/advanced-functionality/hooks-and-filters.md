@@ -43,6 +43,8 @@ add_action( 'commonsbooking_before_item-single', 'itemsingle_callback' );
   * commonsbooking_before_item-single
   * commonsbooking_after_item-single
   * commonsbooking_mail_sent
+  * commonsbooking_booking_confirmed
+  * commonsbooking_booking_canceled
 
 ### Hooks in the context of an object (since 2.10.8)
 
@@ -66,6 +68,55 @@ function my_cb_before_booking_single( $booking_id, $booking ) {
     echo 'The booking status is ' . $booking->getStatus();
 }
 add_action( 'commonsbooking_before_booking-single', 'my_cb_before_booking_single', 10, 2 );
+```
+
+### Booking lifecycle hooks (since 2.12.0)
+
+These actions fire when the status of a booking changes. Saving a booking without changing its status does not fire them.
+
+| Action                             | Fires when                                                        |
+| ---------------------------------- | ----------------------------------------------------------------- |
+| `commonsbooking_booking_confirmed` | a booking becomes confirmed                                       |
+| `commonsbooking_booking_canceled`  | a booking becomes canceled, unless it was still unconfirmed       |
+
+Both pass the same parameters:
+
+  * `\CommonsBooking\Model\Booking $booking`: the booking
+  * `string $old_status`: the status before the change, e.g. `unconfirmed` or `confirmed`
+
+::: warning Limitations
+  * `commonsbooking_booking_canceled` does not fire yet when a booking is canceled by a restriction or by the personal data eraser.
+  * For bookings created in the admin backend, `commonsbooking_booking_confirmed` may fire before item, location and dates are saved, and the booking can still be set back to draft if it fails validation.
+  * Importing bookings as confirmed also fires `commonsbooking_booking_confirmed`.
+:::
+
+#### Example: Notify an external system about a confirmed booking
+
+For example, to tell a smart lock or a team chat about a new booking. Replace the URL with your own.
+
+```php
+add_action( 'commonsbooking_booking_confirmed', function ( $booking, $old_status ) {
+    wp_remote_post( 'https://example.com/webhook', [
+        'blocking' => false, // do not make the user wait for the response
+        'body'     => [
+            'booking_id' => $booking->ID,
+            'start'      => $booking->getStartDate(), // timestamp
+            'end'        => $booking->getEndDate(),
+        ],
+    ] );
+}, 10, 2 );
+```
+
+#### Example: Inform the team about cancellations
+
+```php
+add_action( 'commonsbooking_booking_canceled', function ( $booking ) {
+    wp_mail(
+        'team@example.com',
+        'Booking canceled',
+        'Booking ' . $booking->ID . ' was canceled: ' . $booking->bookingLinkUrl()
+    );
+} );
 ```
 
 ## Filter hooks

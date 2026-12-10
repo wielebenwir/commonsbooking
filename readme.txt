@@ -81,6 +81,9 @@ CommonsBooking was developed for the ["Commons Cargobike" movement](http://commo
 
 ## Changelog
 
+### Unreleased
+ADDED: Booking status changes can be hooked into via `commonsbooking_booking_confirmed` and `commonsbooking_booking_canceled`
+
 ### 2.11.4 (01.12.2026)
 SECURITY FIX: AJAX actions only meant for admins were available to all logged in users
 FIXED: Restrictions cannot cancel bookings in the past anymore
