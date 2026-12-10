@@ -398,9 +398,13 @@ class Timeframe extends PostRepository {
 				);
 			}
 
+			// When filtering by item/location, force pm1 to be joined via post_id, so that the
+			// (indexed) entity join drives the query instead of a full scan of the postmeta table.
+			$typeIndexHint = ( $itemQuery || $locationQuery ) ? 'FORCE INDEX (post_id)' : '';
+
 			// Complete query, including types
 			$query = "
-                SELECT DISTINCT pm1.post_id from $table_postmeta pm1
+                SELECT DISTINCT pm1.post_id from $table_postmeta pm1 $typeIndexHint
                 " .
 					$itemQuery .
 					$locationQuery .
@@ -470,7 +474,9 @@ class Timeframe extends PostRepository {
 				)';
 		$locationQueryParts[] = $multiLocationQuery;
 
-		return "INNER JOIN $table_postmeta $joinAlias ON
+		// Without the hint, MySQL/MariaDB tends to prefer a full table scan over the meta_key index
+		// for the OR-ed meta_key conditions, which is ~3x slower on sites with many bookings.
+		return "INNER JOIN $table_postmeta $joinAlias FORCE INDEX (meta_key, post_id) ON
                     $joinAlias.post_id = pm1.post_id AND
                     (" . implode( ' OR ', $locationQueryParts ) . ')';
 	}
