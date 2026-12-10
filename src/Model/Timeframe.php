@@ -509,6 +509,22 @@ class Timeframe extends CustomPost {
 	}
 
 	/**
+	 * Will return the assigned location(s) as a string.
+	 * When one location is assigned this is the post title,
+	 * if multiple locations are assigned this will return "Multiple",
+	 * "Multiple (by category)" for a category selection and "All" for all locations.
+	 * This is used to display the location assignment in the backend.
+	 *
+	 * @return string
+	 */
+	public function getLocationString(): string {
+		return self::getSelectionString(
+			$this->getMeta( self::META_LOCATION_SELECTION_TYPE ),
+			$this->getLocations()
+		);
+	}
+
+	/**
 	 * Get the corresponding single item for a timeframe.
 	 * Will get corresponding item object for this timeframe.
 	 * This function will return null if no item is set.
@@ -587,6 +603,51 @@ class Timeframe extends CustomPost {
 			} else {
 				return [];
 			}
+		}
+	}
+
+	/**
+	 * Will return the assigned item(s) as a string.
+	 * When one item is assigned this is the post title,
+	 * if multiple items are assigned this will return "Multiple",
+	 * "Multiple (by category)" for a category selection and "All" for all items.
+	 * This is used to display the item assignment in the backend.
+	 *
+	 * @return string
+	 */
+	public function getItemString(): string {
+		return self::getSelectionString(
+			$this->getMeta( self::META_ITEM_SELECTION_TYPE ),
+			$this->getItems()
+		);
+	}
+
+	/**
+	 * Builds the display string for an item / location assignment.
+	 *
+	 * @param mixed        $selectionType value of META_ITEM_SELECTION_TYPE / META_LOCATION_SELECTION_TYPE (may be empty for legacy timeframes)
+	 * @param CustomPost[] $posts the assigned posts
+	 *
+	 * @return string
+	 */
+	private static function getSelectionString( $selectionType, array $posts ): string {
+		if ( $selectionType !== '' && $selectionType !== null ) {
+			switch ( intval( $selectionType ) ) {
+				case self::SELECTION_ALL_ID:
+					return __( 'All', 'commonsbooking' );
+				case self::SELECTION_CATEGORY_ID:
+					return __( 'Multiple (by category)', 'commonsbooking' );
+			}
+		}
+
+		// manual selection or legacy timeframe without a selection type
+		switch ( count( $posts ) ) {
+			case 0:
+				return '-';
+			case 1:
+				return reset( $posts )->post_title;
+			default:
+				return __( 'Multiple', 'commonsbooking' );
 		}
 	}
 
