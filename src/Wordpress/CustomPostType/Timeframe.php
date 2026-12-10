@@ -365,7 +365,7 @@ class Timeframe extends CustomPostType {
 	 * @param string $listKey   meta key of the id list (e.g. META_ITEM_ID_LIST)
 	 * @param int    $id        item / location id
 	 *
-	 * @return array<string, mixed>
+	 * @return array<int|string, array<string, int|string>|string>
 	 */
 	public static function getEntityMetaQuery( string $singleKey, string $listKey, int $id ): array {
 		return array(
