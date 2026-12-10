@@ -1,6 +1,6 @@
 {
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/MobilityData/gbfs-json-schema/blob/master/v3.1-RC3/vehicle_availability.json",
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "$id": "https://github.com/MobilityData/gbfs/blob/v3.1/gbfs.md#vehicle_availabilityjson",
   "description": "Describes the vehicle availabilities of the system.",
   "type": "object",
   "properties": {
@@ -17,7 +17,7 @@
     "version": {
       "description": "GBFS version number to which the feed conforms, according to the versioning framework (added in v1.1).",
       "type": "string",
-      "const": "3.1-RC3"
+      "const": "3.1"
     },
     "data": {
       "type": "object",
@@ -38,7 +38,7 @@
               },
               "station_id": {
                 "type": "string",
-                "description": " The id of the station where this vehicle is located when available"
+                "description": "The id of the station where this vehicle is located when available"
               },
               "pricing_plan_id": {
                 "type": "string",
@@ -48,7 +48,7 @@
                 "type": "array",
                 "description": "List of vehicle equipment provided by the operator",
                 "items": {
-                  "type": "string"
+                  "enum": ["child_seat_a", "child_seat_b", "child_seat_c", "winter_tires", "snow_chains"]
                 }
               },
               "availabilities": {
@@ -68,8 +68,7 @@
                       "format": "date-time"
                     }
                   },
-                  "required": ["from"],
-                  "additionalProperties": false
+                  "required": ["from"]
                 }
               }
             },
@@ -77,15 +76,12 @@
               "vehicle_id",
               "station_id",
               "availabilities"
-            ],
-            "additionalProperties": false
+            ]
           }
         }
       },
-      "required": ["vehicles"],
-      "additionalProperties": false
+      "required": ["vehicles"]
     }
   },
-  "required": ["last_updated", "ttl", "version", "data"],
-  "additionalProperties": false
+  "required": ["last_updated", "ttl", "version", "data"]
 }
