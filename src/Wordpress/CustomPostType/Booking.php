@@ -9,6 +9,7 @@ use CommonsBooking\Helper\Helper;
 use CommonsBooking\Messages\BookingMessage;
 use CommonsBooking\Service\BookingRuleApplied;
 use CommonsBooking\Service\iCalendar;
+use CommonsBooking\Service\TimeframeValidator;
 use Exception;
 use function wp_verify_nonce;
 
@@ -149,7 +150,7 @@ class Booking extends Timeframe {
 			if ( array_key_exists( self::SUBMIT_BUTTON_ID, $_REQUEST ) ) {
 				try {
 					$booking = \CommonsBooking\Repository\Booking::getPostById( $post_id );
-					$booking->isValid();
+					TimeframeValidator::isValid( $booking );
 					wp_update_post(
 						array(
 							'ID'          => $post_id,

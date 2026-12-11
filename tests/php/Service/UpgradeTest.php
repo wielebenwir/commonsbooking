@@ -3,6 +3,7 @@
 namespace CommonsBooking\Tests\Service;
 
 use CommonsBooking\Model\Timeframe;
+use CommonsBooking\Service\TimeframeValidator;
 use CommonsBooking\Service\Upgrade;
 use CommonsBooking\Settings\Settings;
 use CommonsBooking\Tests\Wordpress\CustomPostTypeTest;
@@ -132,7 +133,7 @@ class UpgradeTest extends CustomPostTypeTest {
 		ClockMock::freeze( new \DateTime( self::CURRENT_DATE ) );
 		// Create timeframe that should still be valid after the cleanup
 		$validTF = new Timeframe( $this->createBookableTimeFrameStartingInAWeek() );
-		$this->assertTrue( $validTF->isValid() );
+		$this->assertTrue( TimeframeValidator::isValid( $validTF ) );
 
 		// create holiday with ADVANCE_BOOKING_DAYS setting (the function does this by default)
 		$holiday = $this->createTimeframe(

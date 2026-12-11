@@ -7,6 +7,7 @@ use CommonsBooking\Exception\TimeframeInvalidException;
 use CommonsBooking\Model\Item;
 use CommonsBooking\Model\Location;
 use CommonsBooking\Model\Timeframe;
+use CommonsBooking\Service\TimeframeValidator;
 use CommonsBooking\Tests\Wordpress\CustomPostTypeTest;
 use SlopeIt\ClockMock\ClockMock;
 
@@ -25,7 +26,7 @@ class TimeframeTest extends CustomPostTypeTest {
 
 	public function testHasTimeframeDateOverlap() {
 		// timeframe for only yesterday and today should not overlap with timeframe for next week
-		$this->assertFalse( $this->firstTimeframe->hasTimeframeDateOverlap( $this->secondTimeframe ) );
+		$this->assertFalse( TimeframeValidator::hasTimeframeDateOverlap( $this->firstTimeframe, $this->secondTimeframe ) );
 
 		$secondLocationID = $this->createLocation( 'Second Location', 'publish' );
 		$secondItemID     = $this->createItem( 'Second Item', 'publish' );
@@ -39,7 +40,7 @@ class TimeframeTest extends CustomPostTypeTest {
 				strtotime( '+30 day', strtotime( self::CURRENT_DATE ) ),
 			)
 		);
-		$this->assertTrue( $this->secondTimeframe->hasTimeframeDateOverlap( $thisMonthTimeframe ) );
+		$this->assertTrue( TimeframeValidator::hasTimeframeDateOverlap( $this->secondTimeframe, $thisMonthTimeframe ) );
 
 		// timeframe overlap test for far future (beyond max booking days)
 		$farFutureTimeframe    = new Timeframe(
@@ -58,7 +59,7 @@ class TimeframeTest extends CustomPostTypeTest {
 				strtotime( '+100 day', strtotime( self::CURRENT_DATE ) ),
 			)
 		);
-		$this->assertTrue( $farFutureTimeframe->hasTimeframeDateOverlap( $farFutureTimeframeTwo ) );
+		$this->assertTrue( TimeframeValidator::hasTimeframeDateOverlap( $farFutureTimeframe, $farFutureTimeframeTwo ) );
 
 		// timeframe without enddate should overlap with timeframe with enddate
 		$noEndDate = new Timeframe(
@@ -69,9 +70,9 @@ class TimeframeTest extends CustomPostTypeTest {
 				null,
 			)
 		);
-		$this->assertTrue( $noEndDate->hasTimeframeDateOverlap( $thisMonthTimeframe ) );
+		$this->assertTrue( TimeframeValidator::hasTimeframeDateOverlap( $noEndDate, $thisMonthTimeframe ) );
 		// and the other way around
-		$this->assertTrue( $thisMonthTimeframe->hasTimeframeDateOverlap( $noEndDate ) );
+		$this->assertTrue( TimeframeValidator::hasTimeframeDateOverlap( $thisMonthTimeframe, $noEndDate ) );
 	}
 
 	/**
@@ -390,10 +391,10 @@ class TimeframeTest extends CustomPostTypeTest {
 			)
 		);
 		if ( $valid ) {
-			$this->assertFalse( $tf1->overlaps( $tf2 ) );
+			$this->assertFalse( TimeframeValidator::overlaps( $tf1, $tf2 ) );
 		} else {
 			$this->expectException( OverlappingException::class );
-			$tf1->overlaps( $tf2 );
+			TimeframeValidator::overlaps( $tf1, $tf2 );
 		}
 	}
 
@@ -431,7 +432,7 @@ class TimeframeTest extends CustomPostTypeTest {
 		);
 
 		$this->expectException( OverlappingException::class );
-		$tf1->overlaps( $tf2 );
+		TimeframeValidator::overlaps( $tf1, $tf2 );
 	}
 	public function testIsValid() {
 
@@ -445,9 +446,9 @@ class TimeframeTest extends CustomPostTypeTest {
 				'',
 			)
 		);
-		$this->assertTrue( $noEndDateTf->isValid() );
+		$this->assertTrue( TimeframeValidator::isValid( $noEndDateTf ) );
 
-		$this->assertTrue( $this->validTF->isValid() );
+		$this->assertTrue( TimeframeValidator::isValid( $this->validTF ) );
 
 		$noItemTF = new Timeframe(
 			$this->createTimeframe(
@@ -458,7 +459,7 @@ class TimeframeTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$noItemTF->isValid();
+			TimeframeValidator::isValid( $noItemTF );
 			$this->fail( 'TimeframeInvalidException was not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertStringContainsString( 'Item or location is missing. Please set item and location.', $e->getMessage() );
@@ -476,7 +477,7 @@ class TimeframeTest extends CustomPostTypeTest {
 		);
 
 		try {
-			$noLocationTF->isValid();
+			TimeframeValidator::isValid( $noLocationTF );
 			$this->fail( 'TimeframeInvalidException was not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertStringContainsString( 'Item or location is missing. Please set item and location.', $e->getMessage() );
@@ -492,7 +493,7 @@ class TimeframeTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$noStartDateTF->isValid();
+			TimeframeValidator::isValid( $noStartDateTF );
 			$this->fail( 'TimeframeInvalidException was not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertStringContainsString( 'Startdate is missing.', $e->getMessage() );
@@ -509,11 +510,11 @@ class TimeframeTest extends CustomPostTypeTest {
 			)
 		);
 
-		$this->assertTrue( $isOverlapping->hasTimeframeDateOverlap( $this->validTF ) );
+		$this->assertTrue( TimeframeValidator::hasTimeframeDateOverlap( $isOverlapping, $this->validTF ) );
 
 		$this->expectException( TimeframeInvalidException::class );
 		// overlaps exactly with $this->validTF
-		$this->assertTrue( $isOverlapping->isValid() );
+		$this->assertTrue( TimeframeValidator::isValid( $isOverlapping ) );
 	}
 
 	public function testIsUserPrivileged() {
@@ -552,11 +553,11 @@ class TimeframeTest extends CustomPostTypeTest {
 		);
 
 		// $this->assertNotEquals( $isOverlapping->getLocation(), $this->validTF->getLocation() );
-		$this->assertTrue( $isOverlapping->hasTimeframeDateOverlap( $this->validTF ) );
+		$this->assertTrue( TimeframeValidator::hasTimeframeDateOverlap( $isOverlapping, $this->validTF ) );
 
 		$exceptionCaught = false;
 		try {
-			$isOverlapping->isValid();
+			TimeframeValidator::isValid( $isOverlapping );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertStringContainsString( 'Item is already bookable at another location within the same date range.', $e->getMessage() );
 			$exceptionCaught = true;
@@ -574,7 +575,7 @@ class TimeframeTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$endBeforeStart->isValid();
+			TimeframeValidator::isValid( $endBeforeStart );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertStringContainsString( 'End date is before start date.', $e->getMessage() );
 			$exceptionCaught = true;
@@ -598,7 +599,7 @@ class TimeframeTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$notCorrectSlot->isValid();
+			TimeframeValidator::isValid( $notCorrectSlot );
 			$this->fail( 'Expected Exception not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertStringContainsString( 'The start- and end-time of the timeframe can not be the same. Please check the full-day checkbox if you want users to be able to book the full day.', $e->getMessage() );
@@ -619,7 +620,7 @@ class TimeframeTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$pickupTimeInvalid->isValid();
+			TimeframeValidator::isValid( $pickupTimeInvalid );
 			$this->fail( 'TimeframeInvalidException was not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertStringContainsString( 'A pickup time but no return time has been set. Please set the return time.', $e->getMessage() );
@@ -754,7 +755,7 @@ class TimeframeTest extends CustomPostTypeTest {
 				'01-07-2021',
 			)
 		);
-		$this->assertTrue( $noStartDateManualRep->isValid() );
+		$this->assertTrue( TimeframeValidator::isValid( $noStartDateManualRep ) );
 
 		// but also make sure, that timeframes with manual repetition do not have empty manual repetition values
 		try {
@@ -769,7 +770,7 @@ class TimeframeTest extends CustomPostTypeTest {
 					'manual',
 				)
 			);
-			$noManualRepValues->isValid();
+			TimeframeValidator::isValid( $noManualRepValues );
 			$this->fail( 'TimeframeInvalidException was not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertEquals( 'No dates selected. Please select at least one date. Timeframe is saved as draft.', $e->getMessage() );
@@ -794,7 +795,7 @@ class TimeframeTest extends CustomPostTypeTest {
 					'01-07-2021,01-07-2021',
 				)
 			);
-			$doubleDateManualRep->isValid();
+			TimeframeValidator::isValid( $doubleDateManualRep );
 			$this->fail( 'TimeframeInvalidException was not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertStringContainsString( 'The same date was selected multiple times. Please select each date only once.', $e->getMessage() );
