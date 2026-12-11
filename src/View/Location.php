@@ -66,7 +66,7 @@ class Location extends View {
 				$args['item'] = \CommonsBooking\Repository\Item::getPostById( $item );
 			}
 
-			$calendarData          = Calendar::getCalendarDataArray(
+			$calendarData          = \CommonsBooking\Service\Calendar::getCalendarDataArray(
 				array_key_exists( 'item', $args ) ? $args['item'] : null,
 				$location,
 				date( 'Y-m-d', strtotime( Calendar::DEFAULT_RANGE_START, time() ) ),
