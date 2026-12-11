@@ -348,7 +348,7 @@ class Booking extends View {
 		try {
 			$itemModel = \CommonsBooking\Repository\Item::getPostById( $itemID );
 			$location  = \CommonsBooking\Repository\Location::getByItem( $itemID, true );
-			if ( ! $location ) {
+			if ( empty( $location ) ) {
 				// This won't be displayed anywhere
 				wp_send_json_error(
 					array(
@@ -356,10 +356,7 @@ class Booking extends View {
 					)
 				);
 			}
-			$location = reset( $location );
-			if ( ! $location ) {
-				throw new Exception( 'No location found for this item.' );
-			}
+			$location  = reset( $location );
 			$timeframe = Timeframe::getBookable(
 				[ $location->ID ],
 				[ $itemID ],
