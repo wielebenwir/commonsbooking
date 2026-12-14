@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-07T15:31:58+00:00\n"
+"POT-Creation-Date: 2026-12-14T10:10:32+00:00\n"
 "Project-Id-Version: Commons Booking 2.11.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commonsbooking\n"
 "X-Domain: commonsbooking\n"
@@ -1684,6 +1684,59 @@ msgstr ""
 msgid "No booking codes could be created because the item of the timeframe could not be found."
 msgstr ""
 
+#. translators: $s = id of the item
+#: src/Service/Booking.php:167
+#, php-format
+msgid "Item does not exist. (%s)"
+msgstr ""
+
+#. translators: $s = id of the location
+#: src/Service/Booking.php:172
+#, php-format
+msgid "Location does not exist. (%s)"
+msgstr ""
+
+#: src/Service/Booking.php:176
+msgid "Start- and/or end-date is missing."
+msgstr ""
+
+#: src/Service/Booking.php:187
+msgid "Your reservation has expired, please try to book again"
+msgstr ""
+
+#: src/Service/Booking.php:202
+#: src/Service/Booking.php:247
+msgid "There is already a booking in this time-range. This notice may also appear if there is an unconfirmed booking in the requested period. Unconfirmed bookings are deleted after about 10 minutes. Please try again in a few minutes."
+msgstr ""
+
+#: src/Service/Booking.php:215
+#: src/Service/Booking.php:269
+msgid "Invalid booking request. Please try again."
+msgstr ""
+
+#: src/Service/Booking.php:231
+msgid "Booking canceled."
+msgstr ""
+
+#: src/Service/Booking.php:255
+msgid "status changed by admin user via frontend. New status: "
+msgstr ""
+
+#: src/Service/Booking.php:262
+#: src/Wordpress/CustomPostType/Booking.php:337
+#: src/Wordpress/CustomPostType/Booking.php:527
+#: src/Wordpress/CustomPostType/Timeframe.php:132
+msgid "Booking"
+msgstr ""
+
+#: src/Service/Booking.php:310
+msgid "There was an error while saving the booking. Please try again. Thrown error:"
+msgstr ""
+
+#: src/Service/Booking.php:327
+msgid "There was an error while saving the booking. Please try again. Resulting WP_ERROR: "
+msgstr ""
+
 #: src/Service/BookingCodes.php:45
 msgid "Error sending booking codes by E-mail for Timeframe "
 msgstr ""
@@ -2002,14 +2055,14 @@ msgid ""
 msgstr ""
 
 #: src/View/Admin/Filter.php:58
-#: src/Wordpress/CustomPostType/Booking.php:830
+#: src/Wordpress/CustomPostType/Booking.php:594
 #: src/Wordpress/CustomPostType/Restriction.php:441
 #: src/Wordpress/CustomPostType/Timeframe.php:703
 msgid "Start date"
 msgstr ""
 
 #: src/View/Admin/Filter.php:62
-#: src/Wordpress/CustomPostType/Booking.php:847
+#: src/Wordpress/CustomPostType/Booking.php:611
 #: src/Wordpress/CustomPostType/Restriction.php:451
 #: src/Wordpress/CustomPostType/Timeframe.php:727
 msgid "End date"
@@ -2034,7 +2087,7 @@ msgstr ""
 
 #: src/View/Booking.php:199
 #: src/View/MassOperations.php:38
-#: src/Wordpress/CustomPostType/Booking.php:493
+#: src/Wordpress/CustomPostType/Booking.php:257
 #: src/Wordpress/CustomPostType/Timeframe.php:97
 #: templates/shortcode-bookings.php:74
 msgid "User"
@@ -2052,7 +2105,7 @@ msgid "Code"
 msgstr ""
 
 #: src/View/Booking.php:595
-#: src/Wordpress/CustomPostType/Booking.php:915
+#: src/Wordpress/CustomPostType/Booking.php:679
 msgid "Submit booking"
 msgstr ""
 
@@ -2159,8 +2212,8 @@ msgid "No items found."
 msgstr ""
 
 #: src/View/Calendar.php:251
-#: src/Wordpress/CustomPostType/Booking.php:494
-#: src/Wordpress/CustomPostType/Booking.php:812
+#: src/Wordpress/CustomPostType/Booking.php:258
+#: src/Wordpress/CustomPostType/Booking.php:576
 #: src/Wordpress/CustomPostType/Item.php:122
 #: src/Wordpress/CustomPostType/Restriction.php:48
 #: src/Wordpress/CustomPostType/Restriction.php:428
@@ -2171,8 +2224,8 @@ msgid "Item"
 msgstr ""
 
 #: src/View/Calendar.php:252
-#: src/Wordpress/CustomPostType/Booking.php:495
-#: src/Wordpress/CustomPostType/Booking.php:818
+#: src/Wordpress/CustomPostType/Booking.php:259
+#: src/Wordpress/CustomPostType/Booking.php:582
 #: src/Wordpress/CustomPostType/Location.php:149
 #: src/Wordpress/CustomPostType/Restriction.php:49
 #: src/Wordpress/CustomPostType/Restriction.php:421
@@ -2352,88 +2405,39 @@ msgstr ""
 msgid "Admin-Booking"
 msgstr ""
 
-#. translators: $s = id of the item
-#: src/Wordpress/CustomPostType/Booking.php:284
-#, php-format
-msgid "Item does not exist. (%s)"
-msgstr ""
-
-#. translators: $s = id of the location
-#: src/Wordpress/CustomPostType/Booking.php:289
-#, php-format
-msgid "Location does not exist. (%s)"
-msgstr ""
-
-#: src/Wordpress/CustomPostType/Booking.php:293
-msgid "Start- and/or end-date is missing."
-msgstr ""
-
-#: src/Wordpress/CustomPostType/Booking.php:304
-msgid "Your reservation has expired, please try to book again"
-msgstr ""
-
-#: src/Wordpress/CustomPostType/Booking.php:319
-#: src/Wordpress/CustomPostType/Booking.php:364
-msgid "There is already a booking in this time-range. This notice may also appear if there is an unconfirmed booking in the requested period. Unconfirmed bookings are deleted after about 10 minutes. Please try again in a few minutes."
-msgstr ""
-
-#: src/Wordpress/CustomPostType/Booking.php:332
-#: src/Wordpress/CustomPostType/Booking.php:379
-msgid "Invalid booking request. Please try again."
-msgstr ""
-
-#: src/Wordpress/CustomPostType/Booking.php:348
-msgid "Booking canceled."
-msgstr ""
-
-#: src/Wordpress/CustomPostType/Booking.php:372
-#: src/Wordpress/CustomPostType/Booking.php:573
-#: src/Wordpress/CustomPostType/Booking.php:763
-#: src/Wordpress/CustomPostType/Timeframe.php:132
-msgid "Booking"
-msgstr ""
-
-#: src/Wordpress/CustomPostType/Booking.php:420
-msgid "There was an error while saving the booking. Please try again. Thrown error:"
-msgstr ""
-
-#: src/Wordpress/CustomPostType/Booking.php:437
-msgid "There was an error while saving the booking. Please try again. Resulting WP_ERROR: "
-msgstr ""
-
-#: src/Wordpress/CustomPostType/Booking.php:496
+#: src/Wordpress/CustomPostType/Booking.php:260
 msgid "Bookingdate"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:497
+#: src/Wordpress/CustomPostType/Booking.php:261
 #: src/Wordpress/CustomPostType/Restriction.php:50
 #: src/Wordpress/CustomPostType/Timeframe.php:101
 #: src/Wordpress/CustomPostType/Timeframe.php:783
 msgid "Start Date"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:498
+#: src/Wordpress/CustomPostType/Booking.php:262
 #: src/Wordpress/CustomPostType/Restriction.php:51
 #: src/Wordpress/CustomPostType/Timeframe.php:102
 msgid "End Date"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:499
+#: src/Wordpress/CustomPostType/Booking.php:263
 msgid "Booking Status"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:500
+#: src/Wordpress/CustomPostType/Booking.php:264
 #: src/Wordpress/CustomPostType/Timeframe.php:473
 #: src/Wordpress/Service/WPPrivacyPersonalDataExporter.php:101
 msgid "Comment"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:572
+#: src/Wordpress/CustomPostType/Booking.php:336
 #: templates/dashboard-index.php:45
 msgid "Bookings"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:574
+#: src/Wordpress/CustomPostType/Booking.php:338
 #: src/Wordpress/CustomPostType/Item.php:123
 #: src/Wordpress/CustomPostType/Location.php:150
 #: src/Wordpress/CustomPostType/Restriction.php:295
@@ -2441,87 +2445,87 @@ msgstr ""
 msgid "Add new"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:575
-#: src/Wordpress/CustomPostType/Booking.php:577
+#: src/Wordpress/CustomPostType/Booking.php:339
+#: src/Wordpress/CustomPostType/Booking.php:341
 msgid "Add new booking"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:576
-#: src/Wordpress/CustomPostType/Booking.php:794
+#: src/Wordpress/CustomPostType/Booking.php:340
+#: src/Wordpress/CustomPostType/Booking.php:558
 msgid "Edit booking"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:578
+#: src/Wordpress/CustomPostType/Booking.php:342
 msgid "Show booking"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:579
+#: src/Wordpress/CustomPostType/Booking.php:343
 msgid "Show bookings"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:580
+#: src/Wordpress/CustomPostType/Booking.php:344
 msgid "Search bookings"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:581
+#: src/Wordpress/CustomPostType/Booking.php:345
 msgid "Bookings not found"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:582
+#: src/Wordpress/CustomPostType/Booking.php:346
 msgid "No bookings found in trash"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:583
+#: src/Wordpress/CustomPostType/Booking.php:347
 msgid "Parent bookings:"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:584
+#: src/Wordpress/CustomPostType/Booking.php:348
 msgid "All bookings"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:585
+#: src/Wordpress/CustomPostType/Booking.php:349
 #: src/Wordpress/CustomPostType/Timeframe.php:1204
 msgid "Timeframe archive"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:586
+#: src/Wordpress/CustomPostType/Booking.php:350
 #: src/Wordpress/CustomPostType/Timeframe.php:1205
 msgid "Timeframe attributes"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:587
+#: src/Wordpress/CustomPostType/Booking.php:351
 msgid "Add to booking"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:588
+#: src/Wordpress/CustomPostType/Booking.php:352
 msgid "Added to booking"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:589
+#: src/Wordpress/CustomPostType/Booking.php:353
 #: src/Wordpress/CustomPostType/Timeframe.php:1208
 msgid "Timeframe image"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:590
+#: src/Wordpress/CustomPostType/Booking.php:354
 msgid "set booking image"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:591
+#: src/Wordpress/CustomPostType/Booking.php:355
 msgid "remove booking image"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:592
+#: src/Wordpress/CustomPostType/Booking.php:356
 msgid "use as booking image"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:593
+#: src/Wordpress/CustomPostType/Booking.php:357
 #: src/Wordpress/CustomPostType/Timeframe.php:1191
 #: src/Wordpress/CustomPostType/Timeframe.php:1212
 #: templates/dashboard-index.php:37
 msgid "Timeframes"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:796
+#: src/Wordpress/CustomPostType/Booking.php:560
 msgid ""
 "<h1>Notice</h1><p>In this view, you as an admin can create or modify existing bookings. Please use it with caution. <br>\n"
 "\t\t\t\t<ul>\n"
@@ -2533,72 +2537,72 @@ msgid ""
 "\t\t\t\t"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:824
+#: src/Wordpress/CustomPostType/Booking.php:588
 msgid "Book full day"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:827
+#: src/Wordpress/CustomPostType/Booking.php:591
 msgid "The booking should apply to the entire day(s)"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:831
+#: src/Wordpress/CustomPostType/Booking.php:595
 msgid "Set the start date. You must set the time to 00:00 if you want to book the full day "
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:848
+#: src/Wordpress/CustomPostType/Booking.php:612
 msgid "Set the end date. You must set time to 23:59 if you want to book the full day"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:864
+#: src/Wordpress/CustomPostType/Booking.php:628
 #: templates/booking-single.php:59
 msgid "Booking Code"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:867
+#: src/Wordpress/CustomPostType/Booking.php:631
 msgid "Valid booking code will be automatically retrieved for bookings that apply to the full day."
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:870
+#: src/Wordpress/CustomPostType/Booking.php:634
 msgid "Booking User"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:876
+#: src/Wordpress/CustomPostType/Booking.php:640
 msgid ""
 "Here you must select the user for whom the booking is made.<br>\n"
 "                        If the booking was made by a user via frontend booking process, the user will be shown in this field.\n"
 "                        <br><strong>Notice:</strong>The user will receive a booking confirmation as soon as the booking is submitted."
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:885
+#: src/Wordpress/CustomPostType/Booking.php:649
 msgid "Admin Booking User"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:896
+#: src/Wordpress/CustomPostType/Booking.php:660
 msgid "This is the admin user who created or modified this booking."
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:903
+#: src/Wordpress/CustomPostType/Booking.php:667
 msgid "External comment"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:904
+#: src/Wordpress/CustomPostType/Booking.php:668
 msgid "This comment can be seen by users in booking details. It can be set by users during the booking confirmation process if comments are enabled in settings."
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:909
+#: src/Wordpress/CustomPostType/Booking.php:673
 #: templates/booking-single.php:131
 msgid "Internal comment"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:910
+#: src/Wordpress/CustomPostType/Booking.php:674
 msgid "This internal comment can only be seen in the backend by privileged users like admins or cb-managers"
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:916
+#: src/Wordpress/CustomPostType/Booking.php:680
 msgid "This will create the specified booking and send out the booking confirmation email."
 msgstr ""
 
-#: src/Wordpress/CustomPostType/Booking.php:939
+#: src/Wordpress/CustomPostType/Booking.php:703
 #, php-format
 msgid ""
 "Bookings should be created via frontend booking calendar. <br>\n"
