@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema",
-  "$id": "https://github.com/MobilityData/gbfs-json-schema/blob/master/v3.1-RC3/gbfs.json",
+  "$id": "https://github.com/MobilityData/gbfs/blob/v3.1/gbfs.md#gbfsjson",
   "description": "Auto-discovery file that links to all of the other files published by the system.",
   "type": "object",
   "properties": {
@@ -17,7 +17,7 @@
     "version": {
       "description": "GBFS version number to which the feed conforms, according to the versioning framework (added in v1.1).",
       "type": "string",
-      "const": "3.1-RC3"
+      "const": "3.1"
     },
     "data": {
       "type": "object",
@@ -59,7 +59,43 @@
             "properties": {
               "name": { "const": "system_information" }
             }
-          }
+          },
+          "allOf": [
+            {
+              "anyOf": [
+                {
+                  "contains": {
+                    "properties": {
+                      "name": { "const": "station_status" }
+                    }
+                  }
+                },
+                {
+                  "contains": {
+                    "properties": {
+                      "name": { "const": "vehicle_status" }
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "if": {
+                "contains": {
+                  "properties": {
+                    "name": { "const": "station_information" }
+                  }
+                }
+              },
+              "then": {
+                "contains": {
+                  "properties": {
+                    "name": { "const": "station_status" }
+                  }
+                }
+              }
+            }
+          ]
         }
       },
       "required": ["feeds"]

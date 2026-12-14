@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema",
   "$id":
-    "https://github.com/MobilityData/gbfs-json-schema/blob/master/v3.1-RC3/system_information.json",
+    "https://github.com/MobilityData/gbfs/blob/v3.1/gbfs.md#system_informationjson",
   "description":
     "Details including system operator, system location, year implemented, URL, contact info, time zone.",
   "type": "object",
@@ -22,7 +22,7 @@
       "description":
         "GBFS version number to which the feed conforms, according to the versioning framework (added in v1.1).",
       "type": "string",
-      "const": "3.1-RC3"
+      "const": "3.1"
     },
     "data": {
       "description": "Response data in the form of name:value pairs.",
@@ -928,6 +928,7 @@
             "D-FSL-1.0",
             "diffmark",
             "DL-DE-BY-2.0",
+            "DL-DE-ZERO-2.0",
             "DOC",
             "Dotseqn",
             "DRL-1.0",
