@@ -1064,8 +1064,8 @@ class Timeframe extends CustomPostType {
 		}
 
 		$timeframe             = new \CommonsBooking\Model\Timeframe( $post_id );
-		$itemSelectionType     = intval( $timeframe->getMeta( \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE ) );
-		$locationSelectionType = intval( $timeframe->getMeta( \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE ) );
+		$itemSelectionType     = $timeframe->getSelectionType( 'item' );
+		$locationSelectionType = $timeframe->getSelectionType( 'location' );
 
 		// we only need to update the timeframes which have the dynamic selection type
 		if ( $itemSelectionType === \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID && $locationSelectionType === \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID ) {
