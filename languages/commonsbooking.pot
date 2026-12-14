@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T14:38:02+00:00\n"
+"POT-Creation-Date: 2026-12-14T15:10:10+00:00\n"
 "Project-Id-Version: Commons Booking 2.11.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commonsbooking\n"
 "X-Domain: commonsbooking\n"
@@ -2104,7 +2104,7 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
-#: src/View/Booking.php:595
+#: src/View/Booking.php:591
 #: src/Wordpress/CustomPostType/Booking.php:679
 msgid "Submit booking"
 msgstr ""

@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: English <kde-i18n-doc@kde.org>\n"
 "Last-Translator: Christian Wenzel <christian@wielebenwir.de>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-14T14:38:04+00:00\n"
+"PO-Revision-Date: 2026-12-14T15:10:12+00:00\n"
 "POT-Creation-Date: 2023-09-15T04:04:14+02:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: \n"
@@ -2241,7 +2241,7 @@ msgstr "Status"
 msgid "Code"
 msgstr "Code"
 
-#: src/View/Booking.php:595
+#: src/View/Booking.php:591
 #: src/Wordpress/CustomPostType/Booking.php:679
 msgid "Submit booking"
 msgstr "Buchung abschicken"
