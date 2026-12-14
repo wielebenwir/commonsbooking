@@ -50,6 +50,8 @@ add_action( 'commonsbooking_before_item-single', 'itemsingle_callback' );
   * commonsbooking_before_item-single
   * commonsbooking_after_item-single
   * commonsbooking_mail_sent
+  * commonsbooking_booking_confirmed
+  * commonsbooking_booking_canceled
 
 ### Hooks im Objektkontext (seit 2.10.8)
 
@@ -73,6 +75,55 @@ function my_cb_before_booking_single( $booking_id, $booking ) {
     echo 'Der Buchungsstatus ist ' . $booking->getStatus();
 }
 add_action( 'commonsbooking_before_booking-single', 'my_cb_before_booking_single', 10, 2 );
+```
+
+### Hooks im Buchungsablauf (ab 2.12.0)
+
+Diese Actions werden ausgelöst, wenn sich der Status einer Buchung ändert. Wird eine Buchung ohne Statusänderung gespeichert, werden sie nicht ausgelöst.
+
+| Action                             | Wird ausgelöst, wenn                                                  |
+| ---------------------------------- | --------------------------------------------------------------------- |
+| `commonsbooking_booking_confirmed` | eine Buchung bestätigt wird                                           |
+| `commonsbooking_booking_canceled`  | eine Buchung storniert wird, außer sie war noch unbestätigt           |
+
+Beide übergeben dieselben Parameter:
+
+  * `\CommonsBooking\Model\Booking $booking`: die Buchung
+  * `string $old_status`: der Status vor der Änderung, z.B. `unconfirmed` oder `confirmed`
+
+::: warning Einschränkungen
+  * `commonsbooking_booking_canceled` wird noch nicht ausgelöst, wenn eine Buchung durch eine Einschränkung oder durch das Löschen personenbezogener Daten storniert wird.
+  * Bei Buchungen, die im Admin-Bereich angelegt werden, kann `commonsbooking_booking_confirmed` ausgelöst werden, bevor Artikel, Standort und Zeitraum gespeichert sind. Schlägt die Prüfung fehl, wird die Buchung danach wieder auf Entwurf gesetzt.
+  * Auch der Import bestätigter Buchungen löst `commonsbooking_booking_confirmed` aus.
+:::
+
+#### Beispiel: Ein externes System über eine bestätigte Buchung informieren
+
+Zum Beispiel, um ein elektronisches Schloss oder einen Team-Chat über eine neue Buchung zu informieren. Ersetze die URL durch deine eigene.
+
+```php
+add_action( 'commonsbooking_booking_confirmed', function ( $booking, $old_status ) {
+    wp_remote_post( 'https://example.com/webhook', [
+        'blocking' => false, // die buchende Person soll nicht auf die Antwort warten
+        'body'     => [
+            'booking_id' => $booking->ID,
+            'start'      => $booking->getStartDate(), // Zeitstempel
+            'end'        => $booking->getEndDate(),
+        ],
+    ] );
+}, 10, 2 );
+```
+
+#### Beispiel: Das Team über Stornierungen informieren
+
+```php
+add_action( 'commonsbooking_booking_canceled', function ( $booking ) {
+    wp_mail(
+        'team@example.com',
+        'Buchung storniert',
+        'Buchung ' . $booking->ID . ' wurde storniert: ' . $booking->bookingLinkUrl()
+    );
+} );
 ```
 
 ##  Filter Hooks
