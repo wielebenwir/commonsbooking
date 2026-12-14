@@ -1439,60 +1439,20 @@ class Timeframe extends CustomPostType {
 		}
 
 		switch ( $query->get( 'orderby' ) ) {
-			case 'item-id':
-				add_filter(
-					'posts_join',
-					function ( $join ) {
-						global $wp_query, $wpdb;
-
-						if ( ! empty( $wp_query->query_vars['orderby'] ) && $wp_query->query_vars['orderby'] === \CommonsBooking\Model\Timeframe::META_ITEM_ID ) {
-							$join .= "LEFT JOIN $wpdb->postmeta joined_meta_items "
-								. "ON $wpdb->posts.ID = joined_meta_items.post_id AND joined_meta_items.meta_key = '" . \CommonsBooking\Model\Timeframe::META_ITEM_ID . "' ";
-							$join .= "JOIN $wpdb->posts joined_items ON joined_meta_items.meta_value = joined_items.ID ";
-						}
-
-						return $join;
-					}
-				);
-				add_filter(
-					'posts_orderby',
-					function ( $orderby ) {
-						global $wp_query;
-
-						if ( ! empty( $wp_query->query_vars['orderby'] ) && $wp_query->query_vars['orderby'] === \CommonsBooking\Model\Timeframe::META_ITEM_ID ) {
-							$orderby = 'joined_items.post_title ' . $wp_query->query_vars['order'];
-						}
-
-						return $orderby;
-					}
+			case \CommonsBooking\Model\Timeframe::META_ITEM_ID:
+				self::sortByAssignment(
+					$query,
+					\CommonsBooking\Model\Timeframe::META_ITEM_ID,
+					\CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST,
+					\CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE
 				);
 				break;
-			case 'location-id':
-				add_filter(
-					'posts_join',
-					function ( $join ) {
-						global $wp_query, $wpdb;
-
-						if ( ! empty( $wp_query->query_vars['orderby'] ) && $wp_query->query_vars['orderby'] === \CommonsBooking\Model\Timeframe::META_LOCATION_ID ) {
-							$join .= "LEFT JOIN $wpdb->postmeta joined_meta_locations "
-								. "ON $wpdb->posts.ID = joined_meta_locations.post_id AND joined_meta_locations.meta_key = '" . \CommonsBooking\Model\Timeframe::META_LOCATION_ID . "' ";
-							$join .= "JOIN $wpdb->posts joined_locations ON joined_meta_locations.meta_value = joined_locations.ID ";
-						}
-
-						return $join;
-					}
-				);
-				add_filter(
-					'posts_orderby',
-					function ( $orderby ) {
-						global $wp_query;
-
-						if ( ! empty( $wp_query->query_vars['orderby'] ) && $wp_query->query_vars['orderby'] === \CommonsBooking\Model\Timeframe::META_LOCATION_ID ) {
-							$orderby = 'joined_locations.post_title ' . $wp_query->query_vars['order'];
-						}
-
-						return $orderby;
-					}
+			case \CommonsBooking\Model\Timeframe::META_LOCATION_ID:
+				self::sortByAssignment(
+					$query,
+					\CommonsBooking\Model\Timeframe::META_LOCATION_ID,
+					\CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST,
+					\CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE
 				);
 				break;
 			case 'type':
@@ -1510,6 +1470,68 @@ class Timeframe extends CustomPostType {
 		}
 	}
 
+	/**
+	 * Sorts the query by the title of the assigned item / location.
+	 * Timeframes that are not assigned to exactly one item / location (e.g. holidays for all items)
+	 * have no title to sort by and are always listed last.
+	 *
+	 * @param \WP_Query $query
+	 * @param string    $singleKey    meta key of the single id (e.g. META_ITEM_ID)
+	 * @param string    $listKey      meta key of the id list (e.g. META_ITEM_ID_LIST)
+	 * @param string    $selectionKey meta key of the selection type (e.g. META_ITEM_SELECTION_TYPE)
+	 *
+	 * @return void
+	 */
+	private static function sortByAssignment( \WP_Query $query, string $singleKey, string $listKey, string $selectionKey ): void {
+		add_filter(
+			'posts_join',
+			function ( $join, $currentQuery ) use ( $query, $singleKey, $listKey, $selectionKey ) {
+				global $wpdb;
+
+				if ( $currentQuery !== $query ) {
+					return $join;
+				}
+
+				$metaKeys = [
+					'cb_sort_single'    => $singleKey,
+					'cb_sort_list'      => $listKey,
+					'cb_sort_selection' => $selectionKey,
+				];
+				foreach ( $metaKeys as $alias => $metaKey ) {
+					$join .= " LEFT JOIN $wpdb->postmeta $alias ON $wpdb->posts.ID = $alias.post_id AND $alias.meta_key = '$metaKey'";
+				}
+
+				// The list is a serialized array of id strings, e.g. a:1:{i:0;s:2:"42";}
+				// Like in the model, the list takes precedence over the single id.
+				$join .= " LEFT JOIN $wpdb->posts cb_sort_post ON cb_sort_post.ID = CASE
+					WHEN cb_sort_selection.meta_value IN ('" . \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID . "', '" . \CommonsBooking\Model\Timeframe::SELECTION_ALL_ID . "') THEN NULL
+					WHEN cb_sort_list.meta_value LIKE 'a:1:{%' THEN SUBSTRING_INDEX( SUBSTRING_INDEX( cb_sort_list.meta_value, '\"', 2 ), '\"', -1 )
+					WHEN cb_sort_list.meta_value LIKE 'a:%' AND cb_sort_list.meta_value NOT LIKE 'a:0:%' THEN NULL
+					ELSE cb_sort_single.meta_value
+				END";
+
+				return $join;
+			},
+			10,
+			2
+		);
+		add_filter(
+			'posts_orderby',
+			function ( $orderby, $currentQuery ) use ( $query ) {
+				global $wpdb;
+
+				if ( $currentQuery !== $query ) {
+					return $orderby;
+				}
+
+				$order = strtoupper( $query->get( 'order' ) ) === 'ASC' ? 'ASC' : 'DESC';
+
+				return "cb_sort_post.post_title IS NULL, cb_sort_post.post_title $order, $wpdb->posts.ID $order";
+			},
+			10,
+			2
+		);
+	}
 
 	/**
 	 * Initiates needed hooks.

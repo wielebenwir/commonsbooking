@@ -369,16 +369,87 @@ class TimeframeTest extends CustomPostTypeTest {
 	}
 
 	/**
+	 * @dataProvider provideSortableAssignments
+	 */
+	public function testSortAdminListByAssignment( string $column, string $singleKey, string $listKey, string $selectionKey ) {
+		$create = fn( string $title ) => $column === 'item-id' ? $this->createItem( $title, 'publish' ) : $this->createLocation( $title, 'publish' );
+		$postA  = $create( 'AAA' );
+		$postB  = $create( 'BBB' );
+		$postC  = $create( 'CCC' );
+
+		// single assignments through the single id
+		$timeframeC = $this->createBookableTimeFrameIncludingCurrentDay();
+		update_post_meta( $timeframeC, $singleKey, $postC );
+		$timeframeA = $this->createBookableTimeFrameIncludingCurrentDay();
+		update_post_meta( $timeframeA, $singleKey, $postA );
+
+		// holiday with only one entry in the list, is sorted by its title
+		$holidayB = $this->createHolidayTimeframeForAllItemsAndLocations();
+		delete_post_meta( $holidayB, $singleKey );
+		update_post_meta( $holidayB, $selectionKey, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $holidayB, $listKey, [ strval( $postB ) ] );
+
+		// multiple entries
+		$holidayMultiple = $this->createHolidayTimeframeForAllItemsAndLocations();
+		delete_post_meta( $holidayMultiple, $singleKey );
+		update_post_meta( $holidayMultiple, $selectionKey, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $holidayMultiple, $listKey, [ strval( $postA ), strval( $postB ) ] );
+
+		// all entries, but still has an outdated single id
+		$holidayAll = $this->createHolidayTimeframeForAllItemsAndLocations();
+		update_post_meta( $holidayAll, $singleKey, $postA );
+
+		$this->assertSame(
+			[ $timeframeA, $holidayB, $timeframeC, $holidayMultiple, $holidayAll ],
+			$this->getAdminListIds(
+				[],
+				[
+					'orderby' => $column,
+					'order'   => 'asc',
+				]
+			)
+		);
+		$this->assertSame(
+			[ $timeframeC, $holidayB, $timeframeA, $holidayAll, $holidayMultiple ],
+			$this->getAdminListIds(
+				[],
+				[
+					'orderby' => $column,
+					'order'   => 'desc',
+				]
+			)
+		);
+	}
+
+	public function provideSortableAssignments(): array {
+		return [
+			'item'     => [
+				'item-id',
+				\CommonsBooking\Model\Timeframe::META_ITEM_ID,
+				\CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST,
+				\CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE,
+			],
+			'location' => [
+				'location-id',
+				\CommonsBooking\Model\Timeframe::META_LOCATION_ID,
+				\CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST,
+				\CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE,
+			],
+		];
+	}
+
+	/**
 	 * Runs the main query of the timeframe admin list (edit.php) with the given filters,
 	 * so that filterAdminList is applied through the pre_get_posts hook.
 	 *
 	 * @param array $filters GET parameters set by the filter dropdowns
+	 * @param array $queryArgs additional query arguments, e.g. orderby and order
 	 *
 	 * @return int[] ids of the listed timeframes
 	 */
-	private function getAdminListIds( array $filters = [] ): array {
-		global $pagenow, $wp_the_query;
-		$previous = [ $_GET, $pagenow, $wp_the_query, $GLOBALS['current_screen'] ?? null ];
+	private function getAdminListIds( array $filters = [], array $queryArgs = [] ): array {
+		global $pagenow, $wp_the_query, $wp_query;
+		$previous = [ $_GET, $pagenow, $wp_the_query, $wp_query, $GLOBALS['current_screen'] ?? null ];
 
 		try {
 			wp_set_current_user( self::USER_ID );
@@ -386,17 +457,21 @@ class TimeframeTest extends CustomPostTypeTest {
 			$pagenow      = 'edit.php';
 			$_GET         = array_merge( [ 'post_type' => Timeframe::getPostType() ], array_map( 'strval', $filters ) );
 			$wp_the_query = new \WP_Query();
+			$wp_query     = $wp_the_query;
 
 			return $wp_the_query->query(
-				[
-					'post_type'   => Timeframe::getPostType(),
-					'post_status' => 'any',
-					'fields'      => 'ids',
-					'nopaging'    => true,
-				]
+				array_merge(
+					[
+						'post_type'   => Timeframe::getPostType(),
+						'post_status' => 'any',
+						'fields'      => 'ids',
+						'nopaging'    => true,
+					],
+					$queryArgs
+				)
 			);
 		} finally {
-			[ $_GET, $pagenow, $wp_the_query, $GLOBALS['current_screen'] ] = $previous;
+			[ $_GET, $pagenow, $wp_the_query, $wp_query, $GLOBALS['current_screen'] ] = $previous;
 		}
 	}
 
