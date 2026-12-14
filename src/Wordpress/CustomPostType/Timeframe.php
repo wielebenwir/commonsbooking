@@ -5,6 +5,7 @@ namespace CommonsBooking\Wordpress\CustomPostType;
 use CommonsBooking\Exception\BookingCodeException;
 use CommonsBooking\Exception\TimeframeInvalidException;
 use CommonsBooking\Model\BookingCode;
+use CommonsBooking\Model\CustomPost;
 use WP_Post;
 use Exception;
 use CommonsBooking\View\Calendar;
@@ -357,6 +358,32 @@ class Timeframe extends CustomPostType {
 	}
 
 	/**
+	 * Returns a meta_query clause that matches timeframes assigned to the given item / location id,
+	 * either through the single id meta field or through the (serialized) list of ids.
+	 * The ids in the list are stored as strings (see manageTimeframeMeta), that's why we can match ':"<id>";'.
+	 *
+	 * @param string $singleKey meta key of the single id (e.g. META_ITEM_ID)
+	 * @param string $listKey   meta key of the id list (e.g. META_ITEM_ID_LIST)
+	 * @param int    $id        item / location id
+	 *
+	 * @return array<int|string, array<string, int|string>|string>
+	 */
+	private static function getEntityMetaQuery( string $singleKey, string $listKey, int $id ): array {
+		return array(
+			'relation' => 'OR',
+			array(
+				'key'   => $singleKey,
+				'value' => $id,
+			),
+			array(
+				'key'     => $listKey,
+				'value'   => ':"' . $id . '";',
+				'compare' => 'LIKE',
+			),
+		);
+	}
+
+	/**
 	 * Filters admin list by type (e.g. bookable, repair etc. )
 	 *
 	 * @param \WP_Query $query for admin list objects
@@ -375,20 +402,28 @@ class Timeframe extends CustomPostType {
 			$query->query_vars['meta_query'] = array(
 				'relation' => 'AND',
 			);
-			$meta_filters                    = [
-				'type'                                            => 'admin_filter_type',
-				\CommonsBooking\Model\Timeframe::META_ITEM_ID     => 'admin_filter_item',
-				\CommonsBooking\Model\Timeframe::META_LOCATION_ID => 'admin_filter_location',
+			if (
+				isset( $_GET['admin_filter_type'] ) &&
+				$_GET['admin_filter_type'] != ''
+			) {
+				$query->query_vars['meta_query'][] = array(
+					'key'   => 'type',
+					'value' => sanitize_text_field( $_GET['admin_filter_type'] ),
+				);
+			}
+
+			// Item / location filtering. Timeframes can either have a single item / location
+			// or (e.g. holidays) a list of multiple items / locations, so we have to check both.
+			$entity_filters = [
+				'admin_filter_item'     => [ \CommonsBooking\Model\Timeframe::META_ITEM_ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST ],
+				'admin_filter_location' => [ \CommonsBooking\Model\Timeframe::META_LOCATION_ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST ],
 			];
-			foreach ( $meta_filters as $key => $filter ) {
+			foreach ( $entity_filters as $filter => [ $singleKey, $listKey ] ) {
 				if (
 					isset( $_GET[ $filter ] ) &&
 					$_GET[ $filter ] != ''
 				) {
-					$query->query_vars['meta_query'][] = array(
-						'key'   => $key,
-						'value' => sanitize_text_field( $_GET[ $filter ] ),
-					);
+					$query->query_vars['meta_query'][] = self::getEntityMetaQuery( $singleKey, $listKey, intval( $_GET[ $filter ] ) );
 				}
 			}
 
@@ -431,6 +466,64 @@ class Timeframe extends CustomPostType {
 				);
 			}
 		}
+	}
+
+	/**
+	 * Will return the assigned item(s) as a string.
+	 * When one item is assigned this is the post title,
+	 * if multiple items are assigned this will return "Multiple",
+	 * "Multiple (by category)" for a category selection and "All" for all items.
+	 * This is used to display the item assignment in the backend.
+	 *
+	 * @param \CommonsBooking\Model\Timeframe $timeframe
+	 * @return string
+	 */
+	public static function getItemSelectionString( \CommonsBooking\Model\Timeframe $timeframe ): string {
+		return self::getSelectionString(
+			$timeframe->getSelectionType( 'item' ),
+			$timeframe->getItems()
+		);
+	}
+
+	/**
+	 * Will return the assigned location(s) as a string.
+	 * When one location is assigned this is the post title,
+	 * if multiple locations are assigned this will return "Multiple",
+	 * "Multiple (by category)" for a category selection and "All" for all locations.
+	 * This is used to display the location assignment in the backend.
+	 *
+	 * @param \CommonsBooking\Model\Timeframe $timeframe
+	 * @return string
+	 */
+	public static function getLocationSelectionString( \CommonsBooking\Model\Timeframe $timeframe ): string {
+		return self::getSelectionString(
+			$timeframe->getSelectionType( 'location' ),
+			$timeframe->getLocations()
+		);
+	}
+
+	/**
+	 * Builds the display string for an item / location assignment.
+	 *
+	 * @param \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID | \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID | \CommonsBooking\Model\Timeframe::SELECTION_ALL_ID $selectionType
+	 * @param CustomPost[]                                                                                                                                                      $posts the assigned posts
+	 *
+	 * @return string
+	 */
+	private static function getSelectionString( $selectionType, array $posts ): string {
+		switch ( $selectionType ) {
+			case \CommonsBooking\Model\Timeframe::SELECTION_ALL_ID:
+				return __( 'All', 'commonsbooking' );
+			case \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID:
+				return __( 'Multiple (by category)', 'commonsbooking' );
+		}
+
+		// manual selection or legacy timeframe without a selection type
+		return match ( count( $posts ) ) {
+			0 => '-',
+			1 => reset( $posts )->post_title,
+			default => __( 'Multiple', 'commonsbooking' ),
+		};
 	}
 
 	/**
@@ -1281,16 +1374,10 @@ class Timeframe extends CustomPostType {
 		if ( $value = get_post_meta( $post_id, $column, true ) ) {
 			switch ( $column ) {
 				case 'location-id':
+					echo commonsbooking_sanitizeHTML( self::getLocationSelectionString( \CommonsBooking\Repository\Timeframe::getPostById( $post_id ) ) );
+					break;
 				case 'item-id':
-					if ( $post = get_post( $value ) ) {
-						if ( get_post_type( $post ) == Location::getPostType() ||
-							get_post_type( $post ) == Item::getPostType()
-						) {
-							echo commonsbooking_sanitizeHTML( $post->post_title );
-							break;
-						}
-					}
-					echo '-';
+					echo commonsbooking_sanitizeHTML( self::getItemSelectionString( \CommonsBooking\Repository\Timeframe::getPostById( $post_id ) ) );
 					break;
 				case 'type':
 					$output = '-';
@@ -1315,6 +1402,16 @@ class Timeframe extends CustomPostType {
 					break;
 			}
 		} else {
+			// timeframes with multiple items / locations (e.g. holidays) don't have the single 'item-id' / 'location-id' meta
+			switch ( $column ) {
+				case 'location-id':
+					echo commonsbooking_sanitizeHTML( self::getLocationSelectionString( \CommonsBooking\Repository\Timeframe::getPostById( $post_id ) ) );
+					break;
+				case 'item-id':
+					echo commonsbooking_sanitizeHTML( self::getItemSelectionString( \CommonsBooking\Repository\Timeframe::getPostById( $post_id ) ) );
+					break;
+			}
+
 			$bookingColumns = [
 				'post_date',
 				'post_status',

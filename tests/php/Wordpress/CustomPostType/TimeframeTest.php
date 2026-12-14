@@ -12,6 +12,52 @@ class TimeframeTest extends CustomPostTypeTest {
 
 	public $testPostId;
 
+	public function testGetItemSelectionString() {
+		$item      = \CommonsBooking\Repository\Item::getPostById( $this->itemId );
+		$timeframe = \CommonsBooking\Repository\Timeframe::getPostById( $this->createBookableTimeFrameIncludingCurrentDay() );
+		$this->assertEquals( $item->post_title, Timeframe::getItemSelectionString( $timeframe ) );
+		$this->createItem( 'Second Item', 'publish' );
+		$allHoliday = new \CommonsBooking\Model\Timeframe( $this->createHolidayTimeframeForAllItemsAndLocations() );
+		$this->assertEquals( 'All', Timeframe::getItemSelectionString( $allHoliday ) );
+		// update postmeta to seem like a manual selection of all items
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		$this->assertEquals( 'Multiple', Timeframe::getItemSelectionString( $allHoliday ) );
+		// update postmeta to seem like category selection
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID );
+		$this->assertEquals( 'Multiple (by category)', Timeframe::getItemSelectionString( $allHoliday ) );
+		// manual selection of exactly one item shows its title
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST, [ $this->itemId ] );
+		$this->assertEquals( $item->post_title, Timeframe::getItemSelectionString( $allHoliday ) );
+		// nothing selected
+		delete_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST );
+		delete_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID );
+		$this->assertEquals( '-', Timeframe::getItemSelectionString( $allHoliday ) );
+	}
+
+	public function testGetLocationSelectionString() {
+		$location  = \CommonsBooking\Repository\Location::getPostById( $this->locationId );
+		$timeframe = \CommonsBooking\Repository\Timeframe::getPostById( $this->createBookableTimeFrameIncludingCurrentDay() );
+		$this->assertEquals( $location->post_title, Timeframe::getLocationSelectionString( $timeframe ) );
+		$this->createLocation( 'Second Location', 'publish' );
+		$allHoliday = new \CommonsBooking\Model\Timeframe( $this->createHolidayTimeframeForAllItemsAndLocations() );
+		$this->assertEquals( 'All', Timeframe::getLocationSelectionString( $allHoliday ) );
+		// update postmeta to seem like a manual selection of all locations
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		$this->assertEquals( 'Multiple', Timeframe::getLocationSelectionString( $allHoliday ) );
+		// update postmeta to seem like category selection
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID );
+		$this->assertEquals( 'Multiple (by category)', Timeframe::getLocationSelectionString( $allHoliday ) );
+		// manual selection of exactly one location shows its title
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST, [ $this->locationId ] );
+		$this->assertEquals( $location->post_title, Timeframe::getLocationSelectionString( $allHoliday ) );
+		// nothing selected
+		delete_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST );
+		delete_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID );
+		$this->assertEquals( '-', Timeframe::getLocationSelectionString( $allHoliday ) );
+	}
+
 	protected function setUp(): void {
 		parent::setUp();
 
