@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema",
-  "$id": "https://github.com/MobilityData/gbfs/blob/v3.1/gbfs.md#vehicle_availabilityjson",
+  "$id": "https://github.com/MobilityData/gbfs/blob/v3.1/gbfs.md",
   "description": "Describes the vehicle availabilities of the system.",
   "type": "object",
   "properties": {

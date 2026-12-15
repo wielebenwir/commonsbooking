@@ -12,7 +12,7 @@
 		"@babel/preset-env": "^7.29.7",
 		"@wordpress/env": "^12.2.0",
 		"commons-api": "git+https://github.com/wielebenwir/commons-api.git",
-		"cypress": "^16.4.0",
+		"cypress": "^16.5.1",
 		"editorconfig": "^4.0.1",
 		"grunt": "^1.6.3",
 		"grunt-babel": "^8.0.0",
@@ -27,7 +27,7 @@
 		"grunt-dart-sass": "^2.0.1",
 		"matchdep": "^2.0.0",
 		"medium-zoom": "^1.1.0",
-		"sass": "^1.107.0",
+		"sass": "^1.109.0",
 		"vitepress": "^1.6.4",
 		"prettier": "^3.9.10"
 	},

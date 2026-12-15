@@ -6,6 +6,7 @@ use CommonsBooking\Exception\BookingCodeException;
 use CommonsBooking\Exception\TimeframeInvalidException;
 use CommonsBooking\Model\BookingCode;
 use CommonsBooking\Service\TimeframeValidator;
+use CommonsBooking\Model\CustomPost;
 use WP_Post;
 use Exception;
 use CommonsBooking\View\Calendar;
@@ -358,6 +359,32 @@ class Timeframe extends CustomPostType {
 	}
 
 	/**
+	 * Returns a meta_query clause that matches timeframes assigned to the given item / location id,
+	 * either through the single id meta field or through the (serialized) list of ids.
+	 * The ids in the list are stored as strings (see manageTimeframeMeta), that's why we can match ':"<id>";'.
+	 *
+	 * @param string $singleKey meta key of the single id (e.g. META_ITEM_ID)
+	 * @param string $listKey   meta key of the id list (e.g. META_ITEM_ID_LIST)
+	 * @param int    $id        item / location id
+	 *
+	 * @return array<int|string, array<string, int|string>|string>
+	 */
+	private static function getEntityMetaQuery( string $singleKey, string $listKey, int $id ): array {
+		return array(
+			'relation' => 'OR',
+			array(
+				'key'   => $singleKey,
+				'value' => $id,
+			),
+			array(
+				'key'     => $listKey,
+				'value'   => ':"' . $id . '";',
+				'compare' => 'LIKE',
+			),
+		);
+	}
+
+	/**
 	 * Filters admin list by type (e.g. bookable, repair etc. )
 	 *
 	 * @param \WP_Query $query for admin list objects
@@ -376,20 +403,28 @@ class Timeframe extends CustomPostType {
 			$query->query_vars['meta_query'] = array(
 				'relation' => 'AND',
 			);
-			$meta_filters                    = [
-				'type'                                            => 'admin_filter_type',
-				\CommonsBooking\Model\Timeframe::META_ITEM_ID     => 'admin_filter_item',
-				\CommonsBooking\Model\Timeframe::META_LOCATION_ID => 'admin_filter_location',
+			if (
+				isset( $_GET['admin_filter_type'] ) &&
+				$_GET['admin_filter_type'] != ''
+			) {
+				$query->query_vars['meta_query'][] = array(
+					'key'   => 'type',
+					'value' => sanitize_text_field( $_GET['admin_filter_type'] ),
+				);
+			}
+
+			// Item / location filtering. Timeframes can either have a single item / location
+			// or (e.g. holidays) a list of multiple items / locations, so we have to check both.
+			$entity_filters = [
+				'admin_filter_item'     => [ \CommonsBooking\Model\Timeframe::META_ITEM_ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST ],
+				'admin_filter_location' => [ \CommonsBooking\Model\Timeframe::META_LOCATION_ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST ],
 			];
-			foreach ( $meta_filters as $key => $filter ) {
+			foreach ( $entity_filters as $filter => [ $singleKey, $listKey ] ) {
 				if (
 					isset( $_GET[ $filter ] ) &&
 					$_GET[ $filter ] != ''
 				) {
-					$query->query_vars['meta_query'][] = array(
-						'key'   => $key,
-						'value' => sanitize_text_field( $_GET[ $filter ] ),
-					);
+					$query->query_vars['meta_query'][] = self::getEntityMetaQuery( $singleKey, $listKey, intval( $_GET[ $filter ] ) );
 				}
 			}
 
@@ -432,6 +467,64 @@ class Timeframe extends CustomPostType {
 				);
 			}
 		}
+	}
+
+	/**
+	 * Will return the assigned item(s) as a string.
+	 * When one item is assigned this is the post title,
+	 * if multiple items are assigned this will return "Multiple",
+	 * "Multiple (by category)" for a category selection and "All" for all items.
+	 * This is used to display the item assignment in the backend.
+	 *
+	 * @param \CommonsBooking\Model\Timeframe $timeframe
+	 * @return string
+	 */
+	public static function getItemSelectionString( \CommonsBooking\Model\Timeframe $timeframe ): string {
+		return self::getSelectionString(
+			$timeframe->getSelectionType( 'item' ),
+			$timeframe->getItems()
+		);
+	}
+
+	/**
+	 * Will return the assigned location(s) as a string.
+	 * When one location is assigned this is the post title,
+	 * if multiple locations are assigned this will return "Multiple",
+	 * "Multiple (by category)" for a category selection and "All" for all locations.
+	 * This is used to display the location assignment in the backend.
+	 *
+	 * @param \CommonsBooking\Model\Timeframe $timeframe
+	 * @return string
+	 */
+	public static function getLocationSelectionString( \CommonsBooking\Model\Timeframe $timeframe ): string {
+		return self::getSelectionString(
+			$timeframe->getSelectionType( 'location' ),
+			$timeframe->getLocations()
+		);
+	}
+
+	/**
+	 * Builds the display string for an item / location assignment.
+	 *
+	 * @param \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID | \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID | \CommonsBooking\Model\Timeframe::SELECTION_ALL_ID $selectionType
+	 * @param CustomPost[]                                                                                                                                                      $posts the assigned posts
+	 *
+	 * @return string
+	 */
+	private static function getSelectionString( $selectionType, array $posts ): string {
+		switch ( $selectionType ) {
+			case \CommonsBooking\Model\Timeframe::SELECTION_ALL_ID:
+				return __( 'All', 'commonsbooking' );
+			case \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID:
+				return __( 'Multiple (by category)', 'commonsbooking' );
+		}
+
+		// manual selection or legacy timeframe without a selection type
+		return match ( count( $posts ) ) {
+			0 => '-',
+			1 => reset( $posts )->post_title,
+			default => __( 'Multiple', 'commonsbooking' ),
+		};
 	}
 
 	/**
@@ -1065,8 +1158,8 @@ class Timeframe extends CustomPostType {
 		}
 
 		$timeframe             = new \CommonsBooking\Model\Timeframe( $post_id );
-		$itemSelectionType     = intval( $timeframe->getMeta( \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE ) );
-		$locationSelectionType = intval( $timeframe->getMeta( \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE ) );
+		$itemSelectionType     = $timeframe->getSelectionType( 'item' );
+		$locationSelectionType = $timeframe->getSelectionType( 'location' );
 
 		// we only need to update the timeframes which have the dynamic selection type
 		if ( $itemSelectionType === \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID && $locationSelectionType === \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID ) {
@@ -1282,16 +1375,10 @@ class Timeframe extends CustomPostType {
 		if ( $value = get_post_meta( $post_id, $column, true ) ) {
 			switch ( $column ) {
 				case 'location-id':
+					echo commonsbooking_sanitizeHTML( self::getLocationSelectionString( \CommonsBooking\Repository\Timeframe::getPostById( $post_id ) ) );
+					break;
 				case 'item-id':
-					if ( $post = get_post( $value ) ) {
-						if ( get_post_type( $post ) == Location::getPostType() ||
-							get_post_type( $post ) == Item::getPostType()
-						) {
-							echo commonsbooking_sanitizeHTML( $post->post_title );
-							break;
-						}
-					}
-					echo '-';
+					echo commonsbooking_sanitizeHTML( self::getItemSelectionString( \CommonsBooking\Repository\Timeframe::getPostById( $post_id ) ) );
 					break;
 				case 'type':
 					$output = '-';
@@ -1316,6 +1403,16 @@ class Timeframe extends CustomPostType {
 					break;
 			}
 		} else {
+			// timeframes with multiple items / locations (e.g. holidays) don't have the single 'item-id' / 'location-id' meta
+			switch ( $column ) {
+				case 'location-id':
+					echo commonsbooking_sanitizeHTML( self::getLocationSelectionString( \CommonsBooking\Repository\Timeframe::getPostById( $post_id ) ) );
+					break;
+				case 'item-id':
+					echo commonsbooking_sanitizeHTML( self::getItemSelectionString( \CommonsBooking\Repository\Timeframe::getPostById( $post_id ) ) );
+					break;
+			}
+
 			$bookingColumns = [
 				'post_date',
 				'post_status',
@@ -1343,60 +1440,20 @@ class Timeframe extends CustomPostType {
 		}
 
 		switch ( $query->get( 'orderby' ) ) {
-			case 'item-id':
-				add_filter(
-					'posts_join',
-					function ( $join ) {
-						global $wp_query, $wpdb;
-
-						if ( ! empty( $wp_query->query_vars['orderby'] ) && $wp_query->query_vars['orderby'] === \CommonsBooking\Model\Timeframe::META_ITEM_ID ) {
-							$join .= "LEFT JOIN $wpdb->postmeta joined_meta_items "
-								. "ON $wpdb->posts.ID = joined_meta_items.post_id AND joined_meta_items.meta_key = '" . \CommonsBooking\Model\Timeframe::META_ITEM_ID . "' ";
-							$join .= "JOIN $wpdb->posts joined_items ON joined_meta_items.meta_value = joined_items.ID ";
-						}
-
-						return $join;
-					}
-				);
-				add_filter(
-					'posts_orderby',
-					function ( $orderby ) {
-						global $wp_query;
-
-						if ( ! empty( $wp_query->query_vars['orderby'] ) && $wp_query->query_vars['orderby'] === \CommonsBooking\Model\Timeframe::META_ITEM_ID ) {
-							$orderby = 'joined_items.post_title ' . $wp_query->query_vars['order'];
-						}
-
-						return $orderby;
-					}
+			case \CommonsBooking\Model\Timeframe::META_ITEM_ID:
+				self::sortByAssignment(
+					$query,
+					\CommonsBooking\Model\Timeframe::META_ITEM_ID,
+					\CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST,
+					\CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE
 				);
 				break;
-			case 'location-id':
-				add_filter(
-					'posts_join',
-					function ( $join ) {
-						global $wp_query, $wpdb;
-
-						if ( ! empty( $wp_query->query_vars['orderby'] ) && $wp_query->query_vars['orderby'] === \CommonsBooking\Model\Timeframe::META_LOCATION_ID ) {
-							$join .= "LEFT JOIN $wpdb->postmeta joined_meta_locations "
-								. "ON $wpdb->posts.ID = joined_meta_locations.post_id AND joined_meta_locations.meta_key = '" . \CommonsBooking\Model\Timeframe::META_LOCATION_ID . "' ";
-							$join .= "JOIN $wpdb->posts joined_locations ON joined_meta_locations.meta_value = joined_locations.ID ";
-						}
-
-						return $join;
-					}
-				);
-				add_filter(
-					'posts_orderby',
-					function ( $orderby ) {
-						global $wp_query;
-
-						if ( ! empty( $wp_query->query_vars['orderby'] ) && $wp_query->query_vars['orderby'] === \CommonsBooking\Model\Timeframe::META_LOCATION_ID ) {
-							$orderby = 'joined_locations.post_title ' . $wp_query->query_vars['order'];
-						}
-
-						return $orderby;
-					}
+			case \CommonsBooking\Model\Timeframe::META_LOCATION_ID:
+				self::sortByAssignment(
+					$query,
+					\CommonsBooking\Model\Timeframe::META_LOCATION_ID,
+					\CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST,
+					\CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE
 				);
 				break;
 			case 'type':
@@ -1414,6 +1471,68 @@ class Timeframe extends CustomPostType {
 		}
 	}
 
+	/**
+	 * Sorts the query by the title of the assigned item / location.
+	 * Timeframes that are not assigned to exactly one item / location (e.g. holidays for all items)
+	 * have no title to sort by and are always listed last.
+	 *
+	 * @param \WP_Query $query
+	 * @param string    $singleKey    meta key of the single id (e.g. META_ITEM_ID)
+	 * @param string    $listKey      meta key of the id list (e.g. META_ITEM_ID_LIST)
+	 * @param string    $selectionKey meta key of the selection type (e.g. META_ITEM_SELECTION_TYPE)
+	 *
+	 * @return void
+	 */
+	private static function sortByAssignment( \WP_Query $query, string $singleKey, string $listKey, string $selectionKey ): void {
+		add_filter(
+			'posts_join',
+			function ( $join, $currentQuery ) use ( $query, $singleKey, $listKey, $selectionKey ) {
+				global $wpdb;
+
+				if ( $currentQuery !== $query ) {
+					return $join;
+				}
+
+				$metaKeys = [
+					'cb_sort_single'    => $singleKey,
+					'cb_sort_list'      => $listKey,
+					'cb_sort_selection' => $selectionKey,
+				];
+				foreach ( $metaKeys as $alias => $metaKey ) {
+					$join .= " LEFT JOIN $wpdb->postmeta $alias ON $wpdb->posts.ID = $alias.post_id AND $alias.meta_key = '$metaKey'";
+				}
+
+				// The list is a serialized array of id strings, e.g. a:1:{i:0;s:2:"42";}
+				// Like in the model, the list takes precedence over the single id.
+				$join .= " LEFT JOIN $wpdb->posts cb_sort_post ON cb_sort_post.ID = CASE
+					WHEN cb_sort_selection.meta_value IN ('" . \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID . "', '" . \CommonsBooking\Model\Timeframe::SELECTION_ALL_ID . "') THEN NULL
+					WHEN cb_sort_list.meta_value LIKE 'a:1:{%' THEN SUBSTRING_INDEX( SUBSTRING_INDEX( cb_sort_list.meta_value, '\"', 2 ), '\"', -1 )
+					WHEN cb_sort_list.meta_value LIKE 'a:%' AND cb_sort_list.meta_value NOT LIKE 'a:0:%' THEN NULL
+					ELSE cb_sort_single.meta_value
+				END";
+
+				return $join;
+			},
+			10,
+			2
+		);
+		add_filter(
+			'posts_orderby',
+			function ( $orderby, $currentQuery ) use ( $query ) {
+				global $wpdb;
+
+				if ( $currentQuery !== $query ) {
+					return $orderby;
+				}
+
+				$order = strtoupper( $query->get( 'order' ) ) === 'ASC' ? 'ASC' : 'DESC';
+
+				return "cb_sort_post.post_title IS NULL, cb_sort_post.post_title $order, $wpdb->posts.ID $order";
+			},
+			10,
+			2
+		);
+	}
 
 	/**
 	 * Initiates needed hooks.
