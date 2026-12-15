@@ -45,8 +45,6 @@ class Booking extends Timeframe {
 	 * Initiates needed hooks.
 	 */
 	public function initHooks() {
-		add_action( 'transition_post_status', array( self::class, 'transitionPostStatus' ), 10, 3 );
-
 		// Add Meta Boxes
 		add_action( 'cmb2_admin_init', array( $this, 'registerMetabox' ) );
 
@@ -159,6 +157,7 @@ class Booking extends Timeframe {
 						)
 					);
 					$post_status = 'confirmed';
+					self::fireBookingConfirmed( \CommonsBooking\Repository\Booking::getPostById( $post_id ), $post->post_status );
 				} catch ( TimeframeInvalidException $e ) {
 					// set to draft and display error message
 					wp_update_post(
@@ -395,6 +394,7 @@ class Booking extends Timeframe {
 			// Existing booking
 		} else {
 			$postarr['ID'] = $booking->ID;
+			$oldStatus     = $booking->getPost()->post_status;
 			if ( $postarr['post_status'] === 'canceled' ) {
 				$postarr['meta_input']['cancellation_time'] = current_time( 'timestamp' );
 			}
@@ -439,6 +439,15 @@ class Booking extends Timeframe {
 				__( 'There was an error while saving the booking. Please try again. Resulting WP_ERROR: ', 'commonsbooking' ) .
 												PHP_EOL . implode( ', ', $postId->get_error_messages() )
 			);
+		}
+
+		// Only existing bookings change status here, new ones are always unconfirmed.
+		if ( isset( $oldStatus ) && $oldStatus !== $post_status ) {
+			if ( $post_status === 'confirmed' ) {
+				self::fireBookingConfirmed( $bookingModel, $oldStatus );
+			} elseif ( $post_status === 'canceled' ) {
+				self::fireBookingCanceled( $bookingModel, $oldStatus );
+			}
 		}
 
 		return $postId;
@@ -531,51 +540,55 @@ class Booking extends Timeframe {
 	}
 
 	/**
-	 * Emits the booking lifecycle actions when the status of a booking changes.
+	 * Fires the commonsbooking_booking_confirmed action.
 	 *
-	 * Not covered yet: {@see \CommonsBooking\Model\Booking::cancel()} writes the status with SQL and so does not
-	 * trigger this when it is called directly (restrictions, personal data eraser).
+	 * Call this explicitly where a booking becomes confirmed, there is no generic status listener.
 	 *
-	 * @param string   $new_status status after the change
-	 * @param string   $old_status status before the change
-	 * @param \WP_Post $post       the changed post, of any post type
+	 * @param \CommonsBooking\Model\Booking $booking   The confirmed booking.
+	 * @param string                        $oldStatus Post status before the change, e.g. 'unconfirmed'.
 	 *
 	 * @return void
 	 */
-	public static function transitionPostStatus( string $new_status, string $old_status, \WP_Post $post ): void {
-		if ( $post->post_type !== self::$postType || $new_status === $old_status ) {
+	public static function fireBookingConfirmed( \CommonsBooking\Model\Booking $booking, string $oldStatus ): void {
+		/**
+		 * Fires when a booking was confirmed.
+		 *
+		 * For bookings created in the admin backend, this fires after the booking passed validation.
+		 *
+		 * @since 2.12.0
+		 *
+		 * @param \CommonsBooking\Model\Booking $booking    The confirmed booking.
+		 * @param string                         $oldStatus Post status before the change, e.g. 'unconfirmed'.
+		 */
+		do_action( 'commonsbooking_booking_confirmed', $booking, $oldStatus );
+	}
+
+	/**
+	 * Fires the commonsbooking_booking_canceled action.
+	 *
+	 * Call this explicitly where a booking gets canceled, there is no generic status listener.
+	 *
+	 * @param \CommonsBooking\Model\Booking $booking   The canceled booking.
+	 * @param string                        $oldStatus Post status before the change, e.g. 'confirmed'.
+	 *
+	 * @return void
+	 */
+	public static function fireBookingCanceled( \CommonsBooking\Model\Booking $booking, string $oldStatus ): void {
+		// An unconfirmed booking was never confirmed, so there is nothing to announce.
+		if ( $oldStatus === 'unconfirmed' ) {
 			return;
 		}
-
-		if ( $new_status === 'confirmed' ) {
-			/**
-			 * Fires when the status of a booking changes to confirmed.
-			 *
-			 * For bookings created in the admin backend, the booking meta fields may not be saved yet, and the
-			 * booking can still be set back to draft if it then fails validation.
-			 *
-			 * Also fires for bookings which are inserted (programmatically) as confirmed, for example by an import.
-			 *
-			 * @since 2.12.0
-			 *
-			 * @param \CommonsBooking\Model\Booking $booking    The confirmed booking.
-			 * @param string                         $old_status Post status before the change, e.g. 'unconfirmed'.
-			 */
-			do_action( 'commonsbooking_booking_confirmed', new \CommonsBooking\Model\Booking( $post ), $old_status );
-		} elseif ( $new_status === 'canceled' && $old_status !== 'unconfirmed' ) {
-			/**
-			 * Fires when the status of a booking changes to canceled.
-			 *
-			 * Does not fire when an unconfirmed booking is canceled, because it was never confirmed.
-			 * Does not fire yet for cancellations caused by a restriction or by the personal data eraser.
-			 *
-			 * @since 2.12.0
-			 *
-			 * @param \CommonsBooking\Model\Booking $booking    The canceled booking.
-			 * @param string                         $old_status Post status before the change, e.g. 'confirmed'.
-			 */
-			do_action( 'commonsbooking_booking_canceled', new \CommonsBooking\Model\Booking( $post ), $old_status );
-		}
+		/**
+		 * Fires when a confirmed booking was canceled.
+		 *
+		 * Does not fire when an unconfirmed booking is canceled.
+		 *
+		 * @since 2.12.0
+		 *
+		 * @param \CommonsBooking\Model\Booking $booking    The canceled booking.
+		 * @param string                         $oldStatus Post status before the change, e.g. 'confirmed'.
+		 */
+		do_action( 'commonsbooking_booking_canceled', $booking, $oldStatus );
 	}
 
 	/**

@@ -100,6 +100,8 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 			return;
 		}
 
+		$oldStatus = $this->post->post_status;
+
 		// workaround, because wp_update_post deletes all meta data
 
 		global $wpdb;
@@ -110,6 +112,10 @@ class Booking extends \CommonsBooking\Model\Timeframe {
 		$wpdb->query( $sql );
 
 		update_post_meta( $this->post->ID, 'cancellation_time', current_time( 'timestamp' ) );
+
+		// the SQL update above bypasses the post object, keep it in sync for the action
+		$this->post->post_status = 'canceled';
+		\CommonsBooking\Wordpress\CustomPostType\Booking::fireBookingCanceled( $this, $oldStatus );
 
 		$this->sendCancellationMail();
 	}
