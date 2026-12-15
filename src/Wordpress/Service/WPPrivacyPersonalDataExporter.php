@@ -134,7 +134,9 @@ class WPPrivacyPersonalDataExporter {
 	}
 
 	/**
-	 * Remove user bookings using the supplied email. This is for integration with the WordPress personal data eraser.
+	 * Remove user bookings using the supplied email.
+	 * This is for integration with the WordPress personal data eraser.
+	 * It will cancel not-past bookings and send transition emails.
 	 *
 	 * @param string $emailAddress The email address
 	 * @param int    $page This parameter has no real use in this function, we just use it to stick to WordPress expected parameters.
@@ -172,8 +174,10 @@ class WPPrivacyPersonalDataExporter {
 			if ( $booking->getUserData()->user_email !== $emailAddress ) {
 				continue;
 			}
-			// Cancel the booking before deletion so that status change emails are sent
-			$booking->cancel();
+			// Cancel active bookings before deletion. This sends emails about the status change
+			if ( ! $booking->isPast() ) {
+				$booking->cancel();
+			}
 			// Delete the booking
 			wp_delete_post( $bookingID, true );
 			$removedItems = true;
