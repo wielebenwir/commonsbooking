@@ -6,6 +6,7 @@ namespace CommonsBooking\API;
 use CommonsBooking\Model\Calendar;
 use CommonsBooking\Model\Day;
 use CommonsBooking\Repository\Item;
+use CommonsBooking\Settings\Settings;
 use Exception;
 use stdClass;
 use WP_Error;
@@ -22,6 +23,13 @@ use WP_REST_Response;
 class AvailabilityRoute extends BaseRoute {
 
 	/**
+	 * How many weeks of item availability should be displayed by default.
+	 * This value can be changed in the API settings.
+	 *
+	 * @var int
+	 */
+	const DEFAULT_WEEKS = 2;
+	/**
 	 * The base of this controller's route.
 	 *
 	 * @var string
@@ -33,20 +41,26 @@ class AvailabilityRoute extends BaseRoute {
 	 *
 	 * @var string
 	 */
-	protected $schemaUrl = BaseRoute::SCHEMA_PATH . 'commons-api.availability.schema.json';
+	protected string $schemaUrl = BaseRoute::SCHEMA_PATH . 'commons-api.availability.schema.json';
 
 	/**
 	 * This retrieves bookable timeframes and the different items assigned, with their respective availability.
 	 *
 	 * @param ?int $id The id of a {@see \CommonsBooking\Wordpress\CustomPostType\Item::post_type} post to search for
 	 *
-	 * @return array
+	 * @return stdClass[]
 	 * @throws Exception
 	 */
 	public static function getItemData( $id = null ): array {
+		$availabilityWeeks = Settings::getOption( 'commonsbooking_options_api', 'api_future_availability_weeks' );
+		if ( ! $availabilityWeeks || ! is_numeric( $availabilityWeeks ) ) {
+			$availabilityWeeks = self::DEFAULT_WEEKS;
+		} else {
+			$availabilityWeeks = intval( $availabilityWeeks );
+		}
 		$calendar = new Calendar(
 			new Day( date( 'Y-m-d', time() ) ),
-			new Day( date( 'Y-m-d', strtotime( '+2 weeks' ) ) ), // TODO why two weeks? seems like a configurable option
+			new Day( date( 'Y-m-d', strtotime( '+' . $availabilityWeeks . ' weeks' ) ) ),
 			[],
 			$id ? [ $id ] : []
 		);
@@ -57,7 +71,7 @@ class AvailabilityRoute extends BaseRoute {
 	/**
 	 * Get one item from the collection
 	 *
-	 * @param $request WP_REST_Request
+	 * @param WP_REST_Request<array<string, mixed>> $request
 	 *
 	 * @return WP_REST_Response|WP_Error
 	 */
@@ -76,7 +90,7 @@ class AvailabilityRoute extends BaseRoute {
 	/**
 	 * Get a collection of items
 	 *
-	 * @param $request WP_REST_Request full data about the request.
+	 * @param WP_REST_Request<array<string, mixed>> $request full data about the request.
 	 *
 	 * @return WP_REST_Response
 	 */

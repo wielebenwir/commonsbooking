@@ -6,10 +6,12 @@ assets/packaged
 .vscode/settings.json
 .idea
 
+.phpunit.result.cache
 tests/cypress/screenshots
 docs/.vitepress/dist
 /vendor-prefixed
 /bin/strauss.phar
+/.phpunit.result.cache
 
 # Pre-Build dist only sources
 assets/admin/js/admin.js

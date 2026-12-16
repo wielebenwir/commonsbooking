@@ -1092,6 +1092,11 @@ class TimeframeTest extends CustomPostTypeTest {
 		$this->assertEqualsCanonicalizing( [ self::USER_ID ], $timeframe->getAdmins() );
 	}
 
+	public function testGetSelectionType() {
+		$this->assertSame( Timeframe::SELECTION_MANUAL_ID, $this->validTF->getSelectionType( 'item' ) );
+		$this->assertSame( Timeframe::SELECTION_MANUAL_ID, $this->validTF->getSelectionType( 'location' ) );
+	}
+
 	protected function setUp(): void {
 
 		parent::setUp();

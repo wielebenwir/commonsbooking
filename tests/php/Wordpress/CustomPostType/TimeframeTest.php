@@ -12,6 +12,52 @@ class TimeframeTest extends CustomPostTypeTest {
 
 	public $testPostId;
 
+	public function testGetItemSelectionString() {
+		$item      = \CommonsBooking\Repository\Item::getPostById( $this->itemId );
+		$timeframe = \CommonsBooking\Repository\Timeframe::getPostById( $this->createBookableTimeFrameIncludingCurrentDay() );
+		$this->assertEquals( $item->post_title, Timeframe::getItemSelectionString( $timeframe ) );
+		$this->createItem( 'Second Item', 'publish' );
+		$allHoliday = new \CommonsBooking\Model\Timeframe( $this->createHolidayTimeframeForAllItemsAndLocations() );
+		$this->assertEquals( 'All', Timeframe::getItemSelectionString( $allHoliday ) );
+		// update postmeta to seem like a manual selection of all items
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		$this->assertEquals( 'Multiple', Timeframe::getItemSelectionString( $allHoliday ) );
+		// update postmeta to seem like category selection
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID );
+		$this->assertEquals( 'Multiple (by category)', Timeframe::getItemSelectionString( $allHoliday ) );
+		// manual selection of exactly one item shows its title
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST, [ $this->itemId ] );
+		$this->assertEquals( $item->post_title, Timeframe::getItemSelectionString( $allHoliday ) );
+		// nothing selected
+		delete_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST );
+		delete_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_ITEM_ID );
+		$this->assertEquals( '-', Timeframe::getItemSelectionString( $allHoliday ) );
+	}
+
+	public function testGetLocationSelectionString() {
+		$location  = \CommonsBooking\Repository\Location::getPostById( $this->locationId );
+		$timeframe = \CommonsBooking\Repository\Timeframe::getPostById( $this->createBookableTimeFrameIncludingCurrentDay() );
+		$this->assertEquals( $location->post_title, Timeframe::getLocationSelectionString( $timeframe ) );
+		$this->createLocation( 'Second Location', 'publish' );
+		$allHoliday = new \CommonsBooking\Model\Timeframe( $this->createHolidayTimeframeForAllItemsAndLocations() );
+		$this->assertEquals( 'All', Timeframe::getLocationSelectionString( $allHoliday ) );
+		// update postmeta to seem like a manual selection of all locations
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		$this->assertEquals( 'Multiple', Timeframe::getLocationSelectionString( $allHoliday ) );
+		// update postmeta to seem like category selection
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_CATEGORY_ID );
+		$this->assertEquals( 'Multiple (by category)', Timeframe::getLocationSelectionString( $allHoliday ) );
+		// manual selection of exactly one location shows its title
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST, [ $this->locationId ] );
+		$this->assertEquals( $location->post_title, Timeframe::getLocationSelectionString( $allHoliday ) );
+		// nothing selected
+		delete_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST );
+		delete_post_meta( $allHoliday->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_ID );
+		$this->assertEquals( '-', Timeframe::getLocationSelectionString( $allHoliday ) );
+	}
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -256,5 +302,182 @@ class TimeframeTest extends CustomPostTypeTest {
 		$this->assertEmpty( get_post_meta( $tf->ID, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, true ) );
 		$this->assertEmpty( get_post_meta( $tf->ID, \CommonsBooking\Model\Timeframe::META_LOCATION_CATEGORY_IDS, true ) );
 		$this->assertEmpty( get_post_meta( $tf->ID, \CommonsBooking\Model\Timeframe::META_ITEM_CATEGORY_IDS, true ) );
+	}
+
+	public function testSetCustomColumnsData_itemAndLocation() {
+		$timeframeCPT = new Timeframe();
+
+		// regular timeframe with single item / location meta
+		$bookableTF = $this->createBookableTimeFrameIncludingCurrentDay();
+		$this->assertEquals( get_the_title( $this->locationId ), $this->getColumnOutput( $timeframeCPT, 'location-id', $bookableTF ) );
+		$this->assertEquals( get_the_title( $this->itemId ), $this->getColumnOutput( $timeframeCPT, 'item-id', $bookableTF ) );
+
+		// holiday for all items / locations, has no 'item-id' / 'location-id' meta
+		$allHoliday = $this->createHolidayTimeframeForAllItemsAndLocations();
+		delete_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_LOCATION_ID );
+		delete_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_ITEM_ID );
+		$this->assertEquals( 'All', $this->getColumnOutput( $timeframeCPT, 'location-id', $allHoliday ) );
+		$this->assertEquals( 'All', $this->getColumnOutput( $timeframeCPT, 'item-id', $allHoliday ) );
+
+		// holiday with a manual selection of multiple items and a single location
+		$secondItem = $this->createItem( 'Second Item', 'publish' );
+		update_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST, [ $this->itemId, $secondItem ] );
+		update_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $allHoliday, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST, [ $this->locationId ] );
+		$this->assertEquals( 'Multiple', $this->getColumnOutput( $timeframeCPT, 'item-id', $allHoliday ) );
+		$this->assertEquals( get_the_title( $this->locationId ), $this->getColumnOutput( $timeframeCPT, 'location-id', $allHoliday ) );
+	}
+
+	public function testFilterAdminList() {
+		$bookableTF = $this->createBookableTimeFrameIncludingCurrentDay();
+		$holidayTF  = $this->createHolidayTimeframeForAllItemsAndLocations();
+		delete_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_ITEM_ID );
+		delete_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_LOCATION_ID );
+		$otherItem     = $this->createItem( 'Other Item', 'publish' );
+		$otherLocation = $this->createLocation( 'Other Location', 'publish' );
+
+		// no filter set
+		$this->assertEqualsCanonicalizing( [ $bookableTF, $holidayTF ], $this->getAdminListIds() );
+
+		// timeframes with a single id and with a list of ids are both found
+		$this->assertEqualsCanonicalizing( [ $bookableTF, $holidayTF ], $this->getAdminListIds( [ 'admin_filter_item' => $this->itemId ] ) );
+		$this->assertEqualsCanonicalizing( [ $bookableTF, $holidayTF ], $this->getAdminListIds( [ 'admin_filter_location' => $this->locationId ] ) );
+
+		// holiday manually assigned to another item / location only
+		update_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST, [ strval( $otherItem ) ] );
+		update_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $holidayTF, \CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST, [ strval( $otherLocation ) ] );
+		$this->assertEquals( [ $bookableTF ], $this->getAdminListIds( [ 'admin_filter_item' => $this->itemId ] ) );
+		$this->assertEquals( [ $holidayTF ], $this->getAdminListIds( [ 'admin_filter_item' => $otherItem ] ) );
+		$this->assertEquals( [ $bookableTF ], $this->getAdminListIds( [ 'admin_filter_location' => $this->locationId ] ) );
+		$this->assertEquals( [ $holidayTF ], $this->getAdminListIds( [ 'admin_filter_location' => $otherLocation ] ) );
+
+		// filters are combined with AND
+		$this->assertEmpty(
+			$this->getAdminListIds(
+				[
+					'admin_filter_item'     => $this->itemId,
+					'admin_filter_location' => $otherLocation,
+				]
+			)
+		);
+
+		// type filter
+		$this->assertEquals( [ $holidayTF ], $this->getAdminListIds( [ 'admin_filter_type' => Timeframe::HOLIDAYS_ID ] ) );
+	}
+
+	/**
+	 * @dataProvider provideSortableAssignments
+	 */
+	public function testSortAdminListByAssignment( string $column, string $singleKey, string $listKey, string $selectionKey ) {
+		$create = fn( string $title ) => $column === 'item-id' ? $this->createItem( $title, 'publish' ) : $this->createLocation( $title, 'publish' );
+		$postA  = $create( 'AAA' );
+		$postB  = $create( 'BBB' );
+		$postC  = $create( 'CCC' );
+
+		// single assignments through the single id
+		$timeframeC = $this->createBookableTimeFrameIncludingCurrentDay();
+		update_post_meta( $timeframeC, $singleKey, $postC );
+		$timeframeA = $this->createBookableTimeFrameIncludingCurrentDay();
+		update_post_meta( $timeframeA, $singleKey, $postA );
+
+		// holiday with only one entry in the list, is sorted by its title
+		$holidayB = $this->createHolidayTimeframeForAllItemsAndLocations();
+		delete_post_meta( $holidayB, $singleKey );
+		update_post_meta( $holidayB, $selectionKey, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $holidayB, $listKey, [ strval( $postB ) ] );
+
+		// multiple entries
+		$holidayMultiple = $this->createHolidayTimeframeForAllItemsAndLocations();
+		delete_post_meta( $holidayMultiple, $singleKey );
+		update_post_meta( $holidayMultiple, $selectionKey, \CommonsBooking\Model\Timeframe::SELECTION_MANUAL_ID );
+		update_post_meta( $holidayMultiple, $listKey, [ strval( $postA ), strval( $postB ) ] );
+
+		// all entries, but still has an outdated single id
+		$holidayAll = $this->createHolidayTimeframeForAllItemsAndLocations();
+		update_post_meta( $holidayAll, $singleKey, $postA );
+
+		$this->assertSame(
+			[ $timeframeA, $holidayB, $timeframeC, $holidayMultiple, $holidayAll ],
+			$this->getAdminListIds(
+				[],
+				[
+					'orderby' => $column,
+					'order'   => 'asc',
+				]
+			)
+		);
+		$this->assertSame(
+			[ $timeframeC, $holidayB, $timeframeA, $holidayAll, $holidayMultiple ],
+			$this->getAdminListIds(
+				[],
+				[
+					'orderby' => $column,
+					'order'   => 'desc',
+				]
+			)
+		);
+	}
+
+	public function provideSortableAssignments(): array {
+		return [
+			'item'     => [
+				'item-id',
+				\CommonsBooking\Model\Timeframe::META_ITEM_ID,
+				\CommonsBooking\Model\Timeframe::META_ITEM_ID_LIST,
+				\CommonsBooking\Model\Timeframe::META_ITEM_SELECTION_TYPE,
+			],
+			'location' => [
+				'location-id',
+				\CommonsBooking\Model\Timeframe::META_LOCATION_ID,
+				\CommonsBooking\Model\Timeframe::META_LOCATION_ID_LIST,
+				\CommonsBooking\Model\Timeframe::META_LOCATION_SELECTION_TYPE,
+			],
+		];
+	}
+
+	/**
+	 * Runs the main query of the timeframe admin list (edit.php) with the given filters,
+	 * so that filterAdminList is applied through the pre_get_posts hook.
+	 *
+	 * @param array $filters GET parameters set by the filter dropdowns
+	 * @param array $queryArgs additional query arguments, e.g. orderby and order
+	 *
+	 * @return int[] ids of the listed timeframes
+	 */
+	private function getAdminListIds( array $filters = [], array $queryArgs = [] ): array {
+		global $pagenow, $wp_the_query, $wp_query;
+		$previous = [ $_GET, $pagenow, $wp_the_query, $wp_query, $GLOBALS['current_screen'] ?? null ];
+
+		try {
+			wp_set_current_user( self::USER_ID );
+			set_current_screen( 'edit-' . Timeframe::getPostType() );
+			$pagenow      = 'edit.php';
+			$_GET         = array_merge( [ 'post_type' => Timeframe::getPostType() ], array_map( 'strval', $filters ) );
+			$wp_the_query = new \WP_Query();
+			$wp_query     = $wp_the_query;
+
+			return $wp_the_query->query(
+				array_merge(
+					[
+						'post_type'   => Timeframe::getPostType(),
+						'post_status' => 'any',
+						'fields'      => 'ids',
+						'nopaging'    => true,
+					],
+					$queryArgs
+				)
+			);
+		} finally {
+			[ $_GET, $pagenow, $wp_the_query, $wp_query, $GLOBALS['current_screen'] ] = $previous;
+		}
+	}
+
+	private function getColumnOutput( Timeframe $timeframeCPT, string $column, int $postId ): string {
+		ob_start();
+		$timeframeCPT->setCustomColumnsData( $column, $postId );
+		return ob_get_clean();
 	}
 }

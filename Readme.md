@@ -1,7 +1,5 @@
 [![PHP Composer](https://github.com/wielebenwir/commonsbooking/actions/workflows/phpunit.yml/badge.svg)](https://github.com/wielebenwir/commonsbooking/actions/workflows/phpunit.yml)
 [![E2E Tests](https://github.com/wielebenwir/commonsbooking/actions/workflows/e2e.yml/badge.svg)](https://github.com/wielebenwir/commonsbooking/actions/workflows/e2e.yml)
-[![WP compatibility](https://plugintests.com/plugins/wporg/commonsbooking/wp-badge.svg)](https://plugintests.com/plugins/wporg/commonsbooking/latest)
-[![PHP compatibility](https://plugintests.com/plugins/wporg/commonsbooking/php-badge.svg)](https://plugintests.com/plugins/wporg/commonsbooking/latest)
 [![codecov](https://codecov.io/gh/wielebenwir/commonsbooking/branch/master/graph/badge.svg?token=STJC8WPWIC)](https://codecov.io/gh/wielebenwir/commonsbooking)
 
 # CommonsBooking
@@ -132,6 +130,24 @@ Or open Cypress using
 npm run cypress:open
 ```
 
+### Format code
+
+We use `phpcbf` to format PHP files and [prettier](https://prettier.io/) to format JavaScript and SCSS files. Both are installed with the other dependencies (see [Run plugin](#run-plugin)) and are checked automatically for pull requests, so please run them before you commit your changes.
+
+Format the PHP code, using the rules defined in `.phpcs.xml.dist`:
+```
+php vendor/bin/phpcbf src templates includes tests commonsbooking.php
+```
+This might take a while. To only format the files you changed, pass their paths instead, e.g. `php vendor/bin/phpcbf src/Plugin.php`.
+
+Format the JavaScript and SCSS code, using the rules defined in `.prettierrc.json`:
+```
+npx prettier . --write
+```
+To only check the formatting without changing any files, use `npx prettier . --check`.
+
+See [TECHNICAL.md](TECHNICAL.md) for more details on the formatter setup.
+
 ### Update translations
 
 Currently, we only manage German and English translations as po files in the repository, so they are available at build time.
@@ -161,5 +177,5 @@ bash bin/install-wp-tests.sh wordpress root password 127.0.0.1:49153 latest
 Then run
 
 ```
-./vendor/bin/phpbench run tests/benchmark --report=aggregate
+php tests/benchmark/phpbench.php run tests/benchmark --report=aggregate
 ```

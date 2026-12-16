@@ -3,6 +3,7 @@
 namespace CommonsBooking\Wordpress\CustomPostType;
 
 use CommonsBooking\Exception\BookingDeniedException;
+use CommonsBooking\Exception\PostException;
 use CommonsBooking\Exception\TimeframeInvalidException;
 use CommonsBooking\Helper\Helper;
 use CommonsBooking\Messages\BookingMessage;
@@ -53,6 +54,23 @@ class Booking extends Timeframe {
 		// Set Tepmlates
 		add_filter( 'the_content', array( $this, 'getTemplate' ) );
 
+		// prevent bookings from being retrieved through query vars in a plain request
+		add_filter(
+			'request',
+			function ( $query_vars ) {
+				if (
+					isset( $query_vars['post_type'] )
+					&& self::$postType === $query_vars['post_type']
+					&& empty( $query_vars['name'] )
+					&& empty( $query_vars['p'] )
+					&& ! commonsbooking_isCurrentUserAdmin()
+				) {
+					$query_vars['error'] = '404';
+				}
+				return $query_vars;
+			}
+		);
+
 		// Listing of bookings for current user
 		add_shortcode( 'cb_bookings', array( \CommonsBooking\View\Booking::class, 'shortcode' ) );
 
@@ -78,7 +96,7 @@ class Booking extends Timeframe {
 	 * @param  mixed $update
 	 * @return void
 	 */
-	public function savePost( $post_id, $post = null, $update = null ) {
+	public function savePost( $post_id, $post = null, $update = null ): void {
 		global $pagenow;
 
 		$post            = $post ?? get_post( $post_id );
@@ -130,7 +148,7 @@ class Booking extends Timeframe {
 			// run validation only on new posts (the submit button is only available on new posts)
 			if ( array_key_exists( self::SUBMIT_BUTTON_ID, $_REQUEST ) ) {
 				try {
-					$booking = new \CommonsBooking\Model\Booking( $post_id );
+					$booking = \CommonsBooking\Repository\Booking::getPostById( $post_id );
 					$booking->isValid();
 					wp_update_post(
 						array(
@@ -160,8 +178,16 @@ class Booking extends Timeframe {
 
 			// if we just created a new confirmed booking we trigger the confirmation mail
 			if ( $post_status == 'confirmed' ) {
-				$booking_msg = new BookingMessage( $post_id, $post_status );
-				$booking_msg->triggerMail();
+				try {
+					$booking_msg = new BookingMessage( $post_id, $post_status );
+					$booking_msg->triggerMail();
+				} catch ( PostException $e ) {
+					set_transient(
+						\CommonsBooking\Model\Booking::ERROR_TYPE,
+						nl2br( commonsbooking_sanitizeHTML( $e->getMessage() ) ),
+						30 // Expires very quickly, so that outdated messsages will not be shown to the user
+					);
+				}
 			}
 		}
 	}
@@ -169,9 +195,11 @@ class Booking extends Timeframe {
 	/**
 	 * Handles frontend save-Request for timeframe.
 	 *
+	 * @return void
+	 *
 	 * @throws BookingDeniedException - if booking is not allowed, contains translated error message for the user
 	 */
-	public static function handleFormRequest() {
+	public static function handleFormRequest(): void {
 		if (
 			function_exists( 'wp_verify_nonce' ) &&
 			isset( $_REQUEST[ static::getWPNonceId() ] ) &&
@@ -188,7 +216,7 @@ class Booking extends Timeframe {
 			$postName        = isset( $_REQUEST['cb_booking'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['cb_booking'] ) ) : null;
 			$postType        = isset( $_REQUEST['type'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['type'] ) ) : null;
 
-			$postId = self::handleBookingRequest(
+			$postId = \CommonsBooking\Service\Booking::handleBookingRequest(
 				$itemId,
 				$locationId,
 				$post_status,
@@ -206,236 +234,6 @@ class Booking extends Timeframe {
 
 			wp_safe_redirect( add_query_arg( self::getPostType(), $post_slug, home_url() ) );
 			exit;
-		}
-	}
-
-
-	/**
-	 *
-	 * Will handle the frontend booking request. We moved this to a separate function
-	 * so that we can test it.
-	 *
-	 * @param string|null $itemId
-	 * @param string|null $locationId
-	 * @param string|null $post_status
-	 * @param int|null    $post_ID
-	 * @param string|null $comment
-	 * @param string|null $repetitionStart
-	 * @param string|null $repetitionEnd
-	 * @param string|null $requestedPostName
-	 * @param string|null $postType
-	 *
-	 * @return int - the post id of the created booking
-	 * @throws BookingDeniedException - if the booking is not possible, message contains translated text for the user
-	 */
-	public static function handleBookingRequest(
-		?string $itemId,
-		?string $locationId,
-		?string $post_status,
-		?int $post_ID,
-		?string $comment,
-		?string $repetitionStart,
-		?string $repetitionEnd,
-		?string $requestedPostName,
-		?string $postType,
-		int $overbookedDays = 0
-	): int {
-
-		if ( isset( $_POST['calendar-download'] ) ) {
-			try {
-				iCalendar::downloadICS( $post_ID );
-			} catch ( Exception $e ) {
-				// redirect to booking page and do nothing
-				return $post_ID;
-			}
-			exit;
-		}
-
-		if ( $itemId === null || ! filter_var( $itemId, FILTER_VALIDATE_INT ) || ! get_post( (int) $itemId ) ) {
-			// translators: $s = id of the item
-			throw new BookingDeniedException( sprintf( __( 'Item does not exist. (%s)', 'commonsbooking' ), $itemId ) );
-		}
-
-		if ( $locationId === null || ! filter_var( $locationId, FILTER_VALIDATE_INT ) || ! get_post( (int) $locationId ) ) {
-			// translators: $s = id of the location
-			throw new BookingDeniedException( sprintf( __( 'Location does not exist. (%s)', 'commonsbooking' ), $locationId ) );
-		}
-
-		if ( $repetitionStart === null || $repetitionEnd === null ) {
-			throw new BookingDeniedException( __( 'Start- and/or end-date is missing.', 'commonsbooking' ) );
-		}
-
-		// Validation end, set correctly typed params
-		$itemId          = (int) $itemId;
-		$locationId      = (int) $locationId;
-		$repetitionStart = (int) $repetitionStart;
-		$repetitionEnd   = (int) $repetitionEnd;
-
-		if ( $post_ID != null && ! get_post( $post_ID ) ) {
-			throw new BookingDeniedException(
-				__( 'Your reservation has expired, please try to book again', 'commonsbooking' ),
-				add_query_arg( 'cb-location', $locationId, get_permalink( get_post( $itemId ) ) )
-			);
-		}
-
-		/** @var \CommonsBooking\Model\Booking|null $booking */
-		$booking = \CommonsBooking\Repository\Booking::getByDate(
-			$repetitionStart,
-			$repetitionEnd,
-			$locationId,
-			$itemId
-		);
-
-		// Reject if the slot is already booked by another user (getExistingBookings excludes this booking by ID)
-		if ( $booking && ! commonsbooking_isCurrentUserAllowedToEdit( $booking ) ) {
-			throw new BookingDeniedException( __( 'There is already a booking in this time-range. This notice may also appear if there is an unconfirmed booking in the requested period. Unconfirmed bookings are deleted after about 10 minutes. Please try again in a few minutes.', 'commonsbooking' ) );
-		}
-
-		// The initial calendar flow always submits post_status=unconfirmed without a post_ID.
-		// If an exact-slot booking already exists for the current user, redirect to that booking
-		// instead of downgrading it back to unconfirmed via the update path below.
-		if ( $booking && $post_status === 'unconfirmed' && $post_ID === null ) {
-			return $booking->ID;
-		}
-
-		// Frontend requests should never reopen an existing booking as unconfirmed by ID.
-		// Treat this as an invalid request instead of mutating the current booking state.
-		if ( $post_status === 'unconfirmed' && $post_ID !== null ) {
-			throw new BookingDeniedException( __( 'Invalid booking request. Please try again.', 'commonsbooking' ) );
-		}
-
-		$existingBookings =
-			\CommonsBooking\Repository\Booking::getExistingBookings(
-				$itemId,
-				$locationId,
-				$repetitionStart,
-				$repetitionEnd,
-				$booking->ID ?? null,
-			);
-
-		// delete unconfirmed booking if booking process is canceled by user
-		if ( $post_status === 'delete_unconfirmed' && $booking->ID === $post_ID ) {
-			wp_delete_post( $post_ID );
-			throw new BookingDeniedException(
-				__( 'Booking canceled.', 'commonsbooking' ),
-				add_query_arg( 'cb-location', $locationId, get_permalink( get_post( $itemId ) ) )
-			);
-		}
-
-		// Validate booking -> check if there are no existing bookings in timerange.
-		if ( count( $existingBookings ) > 0 ) {
-			// checks if it's an edit, but ignores exact start/end time
-			$isEdit = count( $existingBookings ) === 1 &&
-						array_values( $existingBookings )[0]->getPost()->post_name === $requestedPostName &&
-						intval( array_values( $existingBookings )[0]->getPost()->post_author ) === get_current_user_id();
-
-			if ( ! $isEdit && $post_status !== 'canceled' ) {
-				if ( $booking ) {
-					$post_status = 'unconfirmed';
-				} else {
-					throw new BookingDeniedException( __( 'There is already a booking in this time-range. This notice may also appear if there is an unconfirmed booking in the requested period. Unconfirmed bookings are deleted after about 10 minutes. Please try again in a few minutes.', 'commonsbooking' ) );
-				}
-			}
-		}
-
-		$postarr['type']                  = $postType;
-		$postarr['post_status']           = $post_status;
-		$postarr['post_type']             = self::getPostType();
-		$postarr['post_title']            = esc_html__( 'Booking', 'commonsbooking' );
-		$postarr['meta_input']['comment'] = $comment;
-
-		// New booking
-		if ( empty( $booking ) ) {
-			$postarr['post_name']  = Helper::generateRandomString();
-			$postarr['meta_input'] = array(
-				\CommonsBooking\Model\Timeframe::META_LOCATION_ID   => $locationId,
-				\CommonsBooking\Model\Timeframe::META_ITEM_ID       => $itemId,
-				\CommonsBooking\Model\Timeframe::REPETITION_START   => $repetitionStart,
-				\CommonsBooking\Model\Timeframe::REPETITION_END     => $repetitionEnd,
-				'type'                                              => Timeframe::BOOKING_ID,
-			);
-
-			$postId          = wp_insert_post( $postarr, true );
-			$needsValidation = true;
-
-			// Existing booking
-		} else {
-			$postarr['ID'] = $booking->ID;
-			if ( $postarr['post_status'] === 'canceled' ) {
-				$postarr['meta_input']['cancellation_time'] = current_time( 'timestamp' );
-			}
-			$postId = wp_update_post( $postarr );
-
-			// we check if this is an already denied booking and demand validation again
-			if ( $postarr['post_status'] == 'unconfirmed' ) {
-				$needsValidation = true;
-			} else {
-				$needsValidation = false;
-			}
-		}
-
-		self::saveGridSizes( $postId, $locationId, $itemId, $repetitionStart, $repetitionEnd );
-
-		$bookingModel = new \CommonsBooking\Model\Booking( $postId );
-		// we need some meta-fields from bookable-timeframe, so we assign them here to the booking-timeframe
-		try {
-			$bookingModel->assignBookableTimeframeFields();
-			if ( $overbookedDays > 0 ) { // avoid setting the value when not present (for example when updating the booking)
-				$bookingModel->setOverbookedDays( $overbookedDays );
-			}
-		} catch ( \Exception $e ) {
-			throw new BookingDeniedException(
-				__( 'There was an error while saving the booking. Please try again. Thrown error:', 'commonsbooking' ) .
-												PHP_EOL . $e->getMessage()
-			);
-		}
-
-		// check if the Booking we want to create conforms to the set booking rules
-		if ( $needsValidation ) {
-			try {
-				BookingRuleApplied::bookingConformsToRules( $bookingModel );
-			} catch ( BookingDeniedException $e ) {
-				wp_delete_post( $bookingModel->ID );
-				throw new BookingDeniedException( $e->getMessage() );
-			}
-		}
-
-		if ( $postId instanceof \WP_Error ) {
-			throw new BookingDeniedException(
-				__( 'There was an error while saving the booking. Please try again. Resulting WP_ERROR: ', 'commonsbooking' ) .
-												PHP_EOL . implode( ', ', $postId->get_error_messages() )
-			);
-		}
-
-		return $postId;
-	}
-
-	/**
-	 * Multi grid size
-	 * We need to save the grid size for timeframes with full slot grid.
-	 *
-	 * @param $postId
-	 * @param $locationId
-	 * @param $itemId
-	 * @param $startDate
-	 * @param $endDate
-	 */
-	private static function saveGridSizes( $postId, $locationId, $itemId, $startDate, $endDate ): void {
-		$startTimeFrame = \CommonsBooking\Repository\Timeframe::getByLocationItemTimestamp( $locationId, $itemId, $startDate );
-		if ( $startTimeFrame && ! $startTimeFrame->isFullDay() && $startTimeFrame->getGrid() == 0 ) {
-			update_post_meta(
-				$postId,
-				\CommonsBooking\Model\Booking::START_TIMEFRAME_GRIDSIZE,
-				$startTimeFrame->getGridSize()
-			);
-		}
-		$endTimeFrame = \CommonsBooking\Repository\Timeframe::getByLocationItemTimestamp( $locationId, $itemId, $endDate );
-		if ( $endTimeFrame && ! $endTimeFrame->isFullDay() && $endTimeFrame->getGrid() == 0 ) {
-			update_post_meta(
-				$postId,
-				\CommonsBooking\Model\Booking::END_TIMEFRAME_GRIDSIZE,
-				$endTimeFrame->getGridSize()
-			);
 		}
 	}
 
@@ -497,11 +295,13 @@ class Booking extends Timeframe {
 	/**
 	 * Is triggered when post gets updated. Currently used to send notifications regarding bookings.
 	 *
-	 * @param $post_ID
-	 * @param $post_after
-	 * @param $post_before
+	 * @param int      $post_ID
+	 * @param \WP_Post $post_after
+	 * @param \WP_Post $post_before
+	 *
+	 * @return void
 	 */
-	public function postUpdated( $post_ID, $post_after, $post_before ) {
+	public function postUpdated( int $post_ID, \WP_Post $post_after, \WP_Post $post_before ): void {
 
 		if ( ! $this->hasRunBefore( __FUNCTION__ ) ) {
 			$isBooking = get_post_meta( $post_ID, 'type', true ) == Timeframe::BOOKING_ID;
@@ -515,7 +315,7 @@ class Booking extends Timeframe {
 					)
 				) {
 					if ( $post_after->post_status == 'canceled' ) {
-						$booking = new \CommonsBooking\Model\Booking( $post_ID );
+						$booking = \CommonsBooking\Repository\Booking::getPostById( $post_ID );
 						$booking->cancel();
 					} else {
 						$booking_msg = new BookingMessage( $post_ID, $post_after->post_status );
@@ -529,9 +329,9 @@ class Booking extends Timeframe {
 	/**
 	 * Returns CPT arguments.
 	 *
-	 * @return array
+	 * @return array<string, mixed> array of arguments compatible with register_post_type
 	 */
-	public function getArgs() {
+	public function getArgs(): array {
 		$labels = array(
 			'name'                  => esc_html__( 'Bookings', 'commonsbooking' ),
 			'singular_name'         => esc_html__( 'Booking', 'commonsbooking' ),
@@ -713,8 +513,10 @@ class Booking extends Timeframe {
 
 	/**
 	 * Registers metaboxes for cpt.
+	 *
+	 * @return void
 	 */
-	public function registerMetabox() {
+	public function registerMetabox(): void {
 		// do not render the metabox if the user is on the login page (not yet logged in)
 		if ( ! is_user_logged_in() ) {
 			return;
@@ -735,9 +537,9 @@ class Booking extends Timeframe {
 	/**
 	 * Returns custom (meta) fields for Costum Post Type Timeframe.
 	 *
-	 * @return array
+	 * @return array<array<string, mixed>>
 	 */
-	protected function getCustomFields() {
+	protected function getCustomFields(): array {
 		// We need static types, because german month names dont't work for datepicker
 		$dateFormat = 'd/m/Y';
 		if ( str_starts_with( get_locale(), 'de_' ) ) {
@@ -923,162 +725,15 @@ class Booking extends Timeframe {
 	/**
 	 * Displays a permanent admin-notice if booking overlaps
 	 *
+	 * @param \WP_Post $post
+	 *
 	 * @return void
 	 */
-	public function displayOverlappingBookingNotice( $post ) {
+	public function displayOverlappingBookingNotice( \WP_Post $post ): void {
 
 		if ( get_transient( 'commonsbooking_booking_validation_failed_' . $post->ID ) ) {
 			echo commonsbooking_sanitizeHTML( get_transient( 'commonsbooking_booking_validation_failed_' . $post->ID ) );
 		}
-	}
-
-	/**
-	 * Export user bookings using the supplied email. This is for integration with the WordPress personal data exporter.
-	 *
-	 * @param string $emailAddress
-	 * @param $page
-	 *
-	 * @return array
-	 */
-	public static function exportUserBookingsByEmail( string $emailAddress, $page = 1 ): array {
-		$page         = intval( $page );
-		$itemsPerPage = 10;
-		$exportItems  = array();
-		// The internal group ID used by WordPress to group the data exported by this exporter.
-		$groupID    = 'bookings';
-		$groupLabel = __( 'CommonsBooking Bookings', 'commonsbooking' );
-
-		$user = get_user_by( 'email', $emailAddress );
-		if ( ! $user ) {
-			return array(
-				'data' => $exportItems,
-				'done' => true,
-			);
-		}
-		$bookings = \CommonsBooking\Repository\Booking::getForUserPaginated( $user, $page, $itemsPerPage );
-		if ( ! $bookings ) {
-			return array(
-				'data' => $exportItems,
-				'done' => true,
-			);
-		}
-		foreach ( $bookings as $booking ) {
-			$bookingID = $booking->ID;
-			// exclude bookings that the user is eligible to see but are not their own
-			// we are only concerned about one user's personal data
-			if ( $booking->getUserData()->user_email !== $emailAddress ) {
-				continue;
-			}
-			$bookingData = [
-				[
-					'name'  => __( 'Booking start', 'commonsbooking' ),
-					'value' => $booking->pickupDatetime(),
-				],
-				[
-					'name'  => __( 'Booking end', 'commonsbooking' ),
-					'value' => $booking->returnDatetime(),
-				],
-				[
-					'name'  => __( 'Time of booking', 'commonsbooking' ),
-					'value' => Helper::FormattedDateTime( get_post_timestamp( $bookingID ) ),
-				],
-				[
-					'name'  => __( 'Status', 'commonsbooking' ),
-					'value' => $booking->getStatus(),
-				],
-				[
-					'name'  => __( 'Booking code', 'commonsbooking' ),
-					'value' => $booking->getBookingCode(),
-				],
-				[
-					'name'  => __( 'Comment', 'commonsbooking' ),
-					'value' => $booking->returnComment(),
-				],
-				[
-					'name'  => __( 'Location', 'commonsbooking' ),
-					'value' => $booking->getLocation()->post_title,
-				],
-				[
-					'name'  => __( 'Item', 'commonsbooking' ),
-					'value' => $booking->getItem()->post_title,
-				],
-				[
-					'name'  => __( 'Time of cancellation', 'commonsbooking' ),
-					'value' => $booking->getMeta( 'cancellation_time' ) ? Helper::FormattedDateTime( $booking->getMeta( 'cancellation_time' ) ) : '',
-				],
-				[
-					'name'  => __( 'Admin booking by', 'commonsbooking' ),
-					'value' => $booking->getMeta( 'admin_booking_id' ) ? get_user_by( 'id', $booking->getMeta( 'admin_booking_id' ) )->display_name : '',
-				],
-			];
-
-			$exportItems[] = [
-				'group_id'    => $groupID,
-				'group_label' => $groupLabel,
-				'item_id'     => $bookingID,
-				'data'        => $bookingData,
-			];
-		}
-		$done = count( $bookings ) < $itemsPerPage;
-		return array(
-			'data' => $exportItems,
-			'done' => $done,
-		);
-	}
-
-	/**
-	 * Remove user bookings using the supplied email. This is for integration with the WordPress personal data eraser.
-	 *
-	 * @param string $emailAddress The email address
-	 * @param $page This parameter has no real use in this function, we just use it to stick to WordPress expected parameters.
-	 *
-	 * @return array
-	 */
-	public static function removeUserBookingsByEmail( string $emailAddress, $page = 1 ): array {
-		// we reset the page to 1, because we are deleting our results as we go. Therefore, increasing the page number would skip some results.
-		$page         = 1;
-		$itemsPerPage = 10;
-		$removedItems = false;
-
-		$user = get_user_by( 'email', $emailAddress );
-		if ( ! $user ) {
-			return array(
-				'items_removed'  => $removedItems,
-				'items_retained' => false,
-				'messages'       => array(),
-				'done'           => true,
-			);
-		}
-		$bookings = \CommonsBooking\Repository\Booking::getForUserPaginated( $user, $page, $itemsPerPage );
-		if ( ! $bookings ) {
-			return array(
-				'items_removed'  => $removedItems,
-				'items_retained' => false,
-				'messages'       => array(),
-				'done'           => true,
-			);
-		}
-		foreach ( $bookings as $booking ) {
-			$bookingID = $booking->ID;
-			// exclude bookings that the user is eligible to see but are not their own
-			// we are only concerned about one user's personal data
-			if ( $booking->getUserData()->user_email !== $emailAddress ) {
-				continue;
-			}
-			// Cancel the booking before deletion so that status change emails are sent
-			$booking->cancel();
-			// Delete the booking
-			wp_delete_post( $bookingID, true );
-			$removedItems = true;
-		}
-
-		$done = count( $bookings ) < $itemsPerPage;
-		return array(
-			'items_removed'  => $removedItems,
-			'items_retained' => false, // always false, we don't retain any data
-			'messages'       => array(),
-			'done'           => $done,
-		);
 	}
 
 	/**
