@@ -398,10 +398,26 @@ class Timeframe extends PostRepository {
 				);
 			}
 
+			// Bookings are stored in their own post type. If no booking type is requested,
+			// only timeframe posts can match, so we limit the lookup to those. Otherwise the
+			// database has to scan the type meta of every booking, which is slow on large instances.
+			$postTypeQuery = '';
+			$bookingTypes  = [
+				\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_ID,
+				\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_CANCELED_ID,
+			];
+			if ( ! array_intersect( $types, $bookingTypes ) ) {
+				$postTypeQuery = "INNER JOIN {$wpdb->posts} p ON
+                    p.ID = pm1.post_id AND
+                    p.post_type = '" . \CommonsBooking\Wordpress\CustomPostType\Timeframe::$postType . "'
+                ";
+			}
+
 			// Complete query, including types
 			$query = "
                 SELECT DISTINCT pm1.post_id from $table_postmeta pm1
                 " .
+					$postTypeQuery .
 					$itemQuery .
 					$locationQuery .
 					"
