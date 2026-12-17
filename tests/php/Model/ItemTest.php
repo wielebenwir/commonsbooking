@@ -5,6 +5,7 @@ namespace CommonsBooking\Tests\Model;
 use CommonsBooking\Model\Item;
 use CommonsBooking\Model\Restriction;
 use CommonsBooking\Model\Timeframe;
+use CommonsBooking\Service\TimeframeValidator;
 use CommonsBooking\Tests\Wordpress\CustomPostTypeTest;
 use SlopeIt\ClockMock\ClockMock;
 
@@ -105,7 +106,7 @@ class ItemTest extends CustomPostTypeTest {
 				[ '5','6','7' ]
 			)
 		);
-		$this->assertFalse( $tf1->overlaps( $tf2 ) );
+		$this->assertFalse( TimeframeValidator::overlaps( $tf1, $tf2 ) );
 		$dt = new \DateTime( self::CURRENT_DATE );
 		$dt->modify( 'monday' );
 		ClockMock::freeze( $dt );

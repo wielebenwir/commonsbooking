@@ -5,6 +5,7 @@ namespace CommonsBooking\Wordpress\CustomPostType;
 use CommonsBooking\Exception\BookingCodeException;
 use CommonsBooking\Exception\TimeframeInvalidException;
 use CommonsBooking\Model\BookingCode;
+use CommonsBooking\Service\TimeframeValidator;
 use CommonsBooking\Model\CustomPost;
 use WP_Post;
 use Exception;
@@ -1091,7 +1092,7 @@ class Timeframe extends CustomPostType {
 	 */
 	protected static function validateTimeFrame( $timeframe ): bool {
 		try {
-			$timeframe->isValid();
+			TimeframeValidator::isValid( $timeframe );
 		} catch ( TimeframeInvalidException $e ) {
 			set_transient(
 				\CommonsBooking\Model\Timeframe::ERROR_TYPE,

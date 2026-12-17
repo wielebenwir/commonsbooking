@@ -9,6 +9,8 @@ use CommonsBooking\Model\Location;
 use CommonsBooking\Model\Restriction;
 use CommonsBooking\Model\Timeframe;
 use CommonsBooking\Plugin;
+use CommonsBooking\Service\BookingValidator;
+use CommonsBooking\Service\TimeframeValidator;
 use CommonsBooking\Tests\Wordpress\CustomPostTypeTest;
 use SlopeIt\ClockMock\ClockMock;
 
@@ -516,7 +518,7 @@ class BookingTest extends CustomPostTypeTest {
 				strtotime( '+2 days', strtotime( self::CURRENT_DATE ) ),
 			)
 		);
-		$this->assertTrue( $validBooking->isValid() );
+		$this->assertTrue( BookingValidator::isValid( $validBooking ) );
 
 		$overlappingBooking = new Booking(
 			$this->createBooking(
@@ -527,7 +529,7 @@ class BookingTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$overlappingBooking->isValid();
+			BookingValidator::isValid( $overlappingBooking );
 			$this->fail( 'Expected exception not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertInstanceOf( TimeframeInvalidException::class, $e );
@@ -546,7 +548,7 @@ class BookingTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$startDateBeforeEnd->isValid();
+			BookingValidator::isValid( $startDateBeforeEnd );
 			$this->fail( 'Expected exception not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertInstanceOf( TimeframeInvalidException::class, $e );
@@ -562,7 +564,7 @@ class BookingTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$invalidItem->isValid();
+			BookingValidator::isValid( $invalidItem );
 			$this->fail( 'Expected exception not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertInstanceOf( TimeframeInvalidException::class, $e );
@@ -578,7 +580,7 @@ class BookingTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$invalidLocation->isValid();
+			BookingValidator::isValid( $invalidLocation );
 			$this->fail( 'Expected exception not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertInstanceOf( TimeframeInvalidException::class, $e );
@@ -594,7 +596,7 @@ class BookingTest extends CustomPostTypeTest {
 			)
 		);
 		try {
-			$bookingPastTimeframe->isValid();
+			BookingValidator::isValid( $bookingPastTimeframe );
 			$this->fail( 'Expected exception not thrown' );
 		} catch ( TimeframeInvalidException $e ) {
 			$this->assertInstanceOf( TimeframeInvalidException::class, $e );
