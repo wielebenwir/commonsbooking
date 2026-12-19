@@ -1051,9 +1051,9 @@ class Plugin {
 	/**
 	 * Registers additional image sizes.
 	 *
-   * @deprecated 2.12.0 Custom listing image sizes will be removed probably in 2.13.0
+	 * @deprecated 2.12.0 Custom listing image sizes will be removed probably in 2.13.0
 	 *             @see https://github.com/commonsbooking/commonsbooking/issues/1066
-   *
+	 *
 	 * @return void
 	 */
 	function AddImageSizes(): void {
