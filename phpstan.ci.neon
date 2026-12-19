@@ -1,0 +1,8 @@
+includes:
+    - phpstan.neon
+
+parameters:
+    todo_by:
+        ticket:
+            github:
+                credentials: %env.GITHUB_TOKEN%

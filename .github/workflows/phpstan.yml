@@ -50,4 +50,6 @@ jobs:
     - name: PHPStan Static Analysis
       uses: php-actions/phpstan@v3
       with:
-        configuration: phpstan.neon
+        configuration: phpstan.ci.neon
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
