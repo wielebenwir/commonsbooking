@@ -5,4 +5,4 @@ parameters:
     todo_by:
         ticket:
             github:
-                credentials: %env.GITHUB_TOKEN%
+                credentials: %env.TODO_BY_GITHUB_TOKEN%
