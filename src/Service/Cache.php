@@ -24,7 +24,8 @@ trait Cache {
 
 
 	/**
-	 * TODO: Refactor to constant after PHP 8.2
+	 * TOD php:8.2 Refactor to constant after PHP 8.2
+	 * TODO https://github.com/staabm/phpstan-todo-by/pull/217 Fix me (revert above TODOO and use the php-lower-bound config in phpstan.neon) when the pull request is closed
 	 *
 	 * @var string
 	 */
