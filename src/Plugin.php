@@ -1058,7 +1058,7 @@ class Plugin {
 	 */
 	function AddImageSizes(): void {
 
-		_deprecated_function( __METHOD__, '2.11.1' );
+		_deprecated_function( __METHOD__, '2.12.0' );
 
 		$crop = Settings::getOption( 'commonsbooking_options_templates', 'image_listing_crop' ) == 'on' ? true : false;
 
