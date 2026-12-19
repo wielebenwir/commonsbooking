@@ -5,7 +5,6 @@ namespace CommonsBooking\Tests\Benchmark\Wordpress\CustomPostType;
 use CommonsBooking\Repository\BookingCodes;
 use CommonsBooking\Settings\Settings;
 use CommonsBooking\Tests\Benchmark\BenchmarkCase;
-use CommonsBooking\Wordpress\CustomPostType\Booking;
 
 class BookingBench extends BenchmarkCase {
 
@@ -144,7 +143,7 @@ class BookingBench extends BenchmarkCase {
 		?int $bookingId = null,
 		?string $postName = null
 	): int {
-		return Booking::handleBookingRequest(
+		return \CommonsBooking\Service\Booking::handleBookingRequest(
 			(string) $this->benchmarkItemId,
 			(string) $this->benchmarkLocationId,
 			$status,
