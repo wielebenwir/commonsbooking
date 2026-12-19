@@ -218,6 +218,8 @@ function commonsbooking_sanitizeHTML( $string ): string {
  *
  * @param string $issue_url GitHub issue URL.
  * @param string $version   Version in which the field will be removed.
+ *
+ * @return string
  */
 function commonsbooking_deprecated_field_notice( $issue_url = '', $version = '' ) {
 

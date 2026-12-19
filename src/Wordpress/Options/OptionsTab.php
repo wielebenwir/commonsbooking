@@ -11,7 +11,7 @@ use Exception;
  * The structure and contents of all the settings is controlled via the file OptionsArray.
  *
  * @phpstan-type OptionsTabValue string|int|float|bool|array<int|string, mixed>
- * @phpstan-type OptionsTabGroup array{id: string, title?: string, desc?: string, fields: array<int, array<string, OptionsTabValue>>}
+ * @phpstan-type OptionsTabGroup array{id: string, title?: string, desc?: string, before_row?: string, fields: array<int, array<string, OptionsTabValue>>}
  * @phpstan-type OptionsTabContent array{title: string, id: string, is_top_level?: bool, field_groups: array<string, OptionsTabGroup>}
  */
 class OptionsTab {
