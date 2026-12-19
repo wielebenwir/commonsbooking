@@ -81,6 +81,10 @@ CommonsBooking was developed for the ["Commons Cargobike" movement](http://commo
 
 ## Changelog
 
+### Unreleased
+
+DEPRECATION: Custom listing image sizes cb_listing_small and cb_listing_medium and Settings image_listing_* will be removed in next 2.13.0 release.
+
 ### 2.11.4 (01.12.2026)
 SECURITY FIX: AJAX actions only meant for admins were available to all logged in users
 FIXED: Restrictions cannot cancel bookings in the past anymore
