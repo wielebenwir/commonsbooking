@@ -598,7 +598,7 @@ class Booking extends Timeframe {
 			),
 			array(
 				'name'        => esc_html__( 'Start date', 'commonsbooking' ),
-				'desc'        => '<br>' . esc_html__( 'Set the start date. You must set the time to 00:00 if you want to book the full day ', 'commonsbooking' ),
+				'desc'        => '<br>' . esc_html__( 'Set the start date and time of your booking. To book the entire day, set the start time to 00:00.', 'commonsbooking' ),
 				'id'          => \CommonsBooking\Model\Timeframe::REPETITION_START,
 				'type'        => 'text_datetime_timestamp',
 				'time_format' => get_option( 'time_format' ),
@@ -615,7 +615,7 @@ class Booking extends Timeframe {
 			),
 			array(
 				'name'        => esc_html__( 'End date', 'commonsbooking' ),
-				'desc'        => '<br>' . esc_html__( 'Set the end date. You must set time to 23:59 if you want to book the full day', 'commonsbooking' ),
+				'desc'        => '<br>' . esc_html__( 'Set the end date and time of your booking. End times must be set one minute before the next full hour. For example, if you want your return slot to run from 7:00 pm (19:00) to 8:00 pm (20:00), enter 7:59 pm (19:59) as the end time. To book the entire day, set the end time to 11:59 pm (23:59).', 'commonsbooking' ),
 				'id'          => \CommonsBooking\Model\Timeframe::REPETITION_END,
 				'type'        => 'text_datetime_timestamp',
 				'time_format' => get_option( 'time_format' ),
