@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: English <kde-i18n-doc@kde.org>\n"
 "Last-Translator: Christian Wenzel <christian@wielebenwir.de>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21T17:16:53+00:00\n"
+"PO-Revision-Date: 2026-12-21T17:29:09+00:00\n"
 "POT-Creation-Date: 2023-09-15T04:04:14+02:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: \n"
@@ -1232,7 +1232,7 @@ msgid "Absolute path on your webserver (including trailing slash) where export f
 msgstr "Absoluter Pfad auf deinem Webserver (einschließlich abschließender Schrägstrich), in dem die Exportdatei gespeichert wird."
 
 #: includes/OptionsArray.php:1423
-#: includes/OptionsArray.php:1480
+#: includes/OptionsArray.php:1486
 msgid "API"
 msgstr "Schnittstelle"
 
@@ -1240,140 +1240,146 @@ msgstr "Schnittstelle"
 msgid "Configure API Access"
 msgstr "Konfigurieren des API-Zugriffs"
 
-#: includes/OptionsArray.php:1431
+#: includes/OptionsArray.php:1430
+#, php-format
+msgid "If not stated otherwise, this refers to the Commons API. See %1$sCommons API documentation here%2$s."
+msgstr ""
+
+#: includes/OptionsArray.php:1436
 msgid "Activate API"
 msgstr "API aktivieren"
 
-#: includes/OptionsArray.php:1434
+#. translators: %1$s, %2$s = doc link
+#: includes/OptionsArray.php:1440
 #, php-format
-msgid "If selected, the API is enabled. See more information in the documentation: %1$sAPI documentation%2$s"
-msgstr "Wenn diese Option ausgewählt ist, ist die API aktiviert. Weitere Informationen in der Dokumentation: %1$sAPI-Dokumentation%2$s"
+msgid "If selected, the API is enabled. This option also enables the GBFS API of the plugin, see %1$sGBFS documentation here%2$s."
+msgstr ""
 
-#: includes/OptionsArray.php:1443
+#: includes/OptionsArray.php:1449
 msgid "Enable API Access without API-Key"
 msgstr "Aktiviert den API-Zugang ohne API-Schlüssel"
 
-#: includes/OptionsArray.php:1446
+#: includes/OptionsArray.php:1452
 #, php-format
 msgid "If selected, the API is accessible without an API-Key. For details see: %1$sAPI documentation%2$s"
 msgstr "Wenn diese Option ausgewählt ist, ist die API ohne API-Schlüssel zugänglich. Weitere Informationen findest du unter: %1$sAPI -Dokumentation%2$s"
 
-#: includes/OptionsArray.php:1455
+#: includes/OptionsArray.php:1461
 msgid "Future availability displayed in API (weeks)"
 msgstr "Verfügbarkeitsanzeige in der API (Wochen)"
 
-#: includes/OptionsArray.php:1456
+#: includes/OptionsArray.php:1462
 msgid "How many weeks of item availability should be displayed in the API. Setting high values may lead to very slow response times on availability endpoints."
 msgstr "Wie viele Wochen der Artikelverfügbarkeit sollten in der API angezeigt werden? Die Einstellung hoher Werte kann zu sehr langen Antwortzeiten bei den Verfügbarkeits-Endpunkten führen."
 
-#: includes/OptionsArray.php:1468
+#: includes/OptionsArray.php:1474
 msgid "API shares"
 msgstr "API Freigaben"
 
-#: includes/OptionsArray.php:1471
+#: includes/OptionsArray.php:1477
 #, php-format
 msgid "You can define on or more API shares. Read the documentation for more information about API shares and configuration %1$sAPI documentation%2$s"
 msgstr "Du kannst ein oder mehrere API-Freigaben definieren. Weitere Informationen zu API-Freigaben und zur Konfiguration findest du in der %1$sAPI-Dokumentation%2$s"
 
-#: includes/OptionsArray.php:1481
+#: includes/OptionsArray.php:1487
 msgid "Add Another API"
 msgstr "Weitere API hinzufügen"
 
-#: includes/OptionsArray.php:1482
+#: includes/OptionsArray.php:1488
 msgid "Remove API"
 msgstr "API entfernen"
 
-#: includes/OptionsArray.php:1489
+#: includes/OptionsArray.php:1495
 msgid "API name"
 msgstr "Schnittstellen Name"
 
-#: includes/OptionsArray.php:1490
+#: includes/OptionsArray.php:1496
 msgid "Internal name for this API share"
 msgstr "Interner Name für diese API-Freigabe"
 
-#: includes/OptionsArray.php:1495
+#: includes/OptionsArray.php:1501
 msgid "API enabled"
 msgstr "Schnittelle aktiviert"
 
-#: includes/OptionsArray.php:1496
+#: includes/OptionsArray.php:1502
 msgid "If checked this API share is enabled"
 msgstr "Wenn ausgewählt, ist diese API-Freigabe aktiviert"
 
-#: includes/OptionsArray.php:1501
+#: includes/OptionsArray.php:1507
 msgid "Push URL"
 msgstr "Push URL"
 
-#: includes/OptionsArray.php:1502
+#: includes/OptionsArray.php:1508
 msgid "URL that gets push information everytime there was a change on CommonsBooking data"
 msgstr "URL, welche eine Push-Information bekommt, sobald es Änderungen den CommonsBooking Daten gibt"
 
-#: includes/OptionsArray.php:1507
+#: includes/OptionsArray.php:1513
 msgid "API Key"
 msgstr "API Schlüssel"
 
-#: includes/OptionsArray.php:1510
+#: includes/OptionsArray.php:1516
 msgid " You must set an API-Key. The API key should consist of alphanumeric characters and be at least 24 characters long."
 msgstr " Du musst einen API-Key setzen. Der API-Schlüssel sollte aus alphanumerischen Zeichen bestehen und mindestens 24 Zeichen lang sein."
 
-#: includes/OptionsArray.php:1513
+#: includes/OptionsArray.php:1519
 msgid "API Owner"
 msgstr "API-Besitzer"
 
-#: includes/OptionsArray.php:1514
+#: includes/OptionsArray.php:1520
 msgid "The owner value is provided by the API. It is set to the blog name by default in this version. In future versions you may be able to change this information"
 msgstr "Der API-Besitzer wird von der API bereitgestellt. In dieser Version ist standardmäßig der Blogname festgelegt. In zukünftigen Versionen können diese Informationen möglicherweise selbst geändert werden"
 
-#: includes/OptionsArray.php:1534
+#: includes/OptionsArray.php:1540
 msgid "Advanced Options"
 msgstr "Erweiterte Optionen"
 
-#: includes/OptionsArray.php:1538
+#: includes/OptionsArray.php:1544
 msgid "Set Custom metadata to locations and items"
 msgstr "Festlegen von benutzerdefinierten Metadaten für Standorte und Artikel"
 
-#: includes/OptionsArray.php:1540
+#: includes/OptionsArray.php:1546
 msgid "This is an advanced feature and should only be used if you are experienced or instructed how to set it up properly. In future versions we will add more detailed information and documentation."
 msgstr "Dies ist eine erweiterte Funktion und sollte nur verwendet werden, wenn du erfahren oder in der Konfiguration unterwiesen wurdest . In zukünftigen Versionen werden wir detailliertere Informationen und Dokumentationen hinzufügen."
 
-#: includes/OptionsArray.php:1548
+#: includes/OptionsArray.php:1554
 msgid "Meta Data"
 msgstr "Metadaten"
 
-#: includes/OptionsArray.php:1550
+#: includes/OptionsArray.php:1556
 msgid ""
 "Use only this format, separated by semicolon and each entry in a new line: <br>post_type(item/location);field-name;label(english),type(checkbox,number,text),description(in english)<br>\n"
 "                                        Example: item;waterproof;Waterproof material;checkbox;\"This item is waterproof and can be used in heavy rain\" "
 msgstr "Verwende nur dieses Format, getrennt durch Semikolon und jeden Eintrag in einer neuen Zeile: <br>post_type(item/location);field-name;label(english),type(checkbox,number,text),description(in english)<br>Beispiel: item;wasserdicht; Wasserdichtes Material;Checkbox;\" Dieser Artikel ist wasserdicht und kann bei starkem Regen verwendet werden\" "
 
-#: includes/OptionsArray.php:1562
+#: includes/OptionsArray.php:1568
 msgid "iCalendar Feed"
 msgstr "iCalendar Feed"
 
-#: includes/OptionsArray.php:1564
+#: includes/OptionsArray.php:1570
 msgid "Enables users to copy a url for a dynamic iCalendar feed into their own digital calendars."
 msgstr "Erlaubt Nutzenden eine URL für einen dynamischen iCalendar in ihre eigenen digitalen Kalender zu kopieren."
 
-#: includes/OptionsArray.php:1572
+#: includes/OptionsArray.php:1578
 msgid "Enable iCalendar feed"
 msgstr "iCalendar Feed aktivieren"
 
-#: includes/OptionsArray.php:1577
+#: includes/OptionsArray.php:1583
 msgid "Event title"
 msgstr "Termin Titel"
 
-#: includes/OptionsArray.php:1578
+#: includes/OptionsArray.php:1584
 msgid "This is the event title that will be given to bookings that do not belong to the current user. This is what the CB-Manager will see when they subscribe to the station calendar. You can use template tags here as well"
 msgstr "Dies ist der Titel für Kalendereinträge von Buchungen, die nicht dem aktuell angemeldeten Nutzenden zugeordnet sind. Solche Einträge sind für Personen mit der Rolle „CB-Manager“ sichtbar, wenn sie den Kalender einer Station abonnieren. Hier können auch Template-Tags genutzt werden."
 
-#: includes/OptionsArray.php:1584
+#: includes/OptionsArray.php:1590
 msgid "Event description"
 msgstr "Terminbeschreibung"
 
-#: includes/OptionsArray.php:1585
+#: includes/OptionsArray.php:1591
 msgid "This is the event description that will be given to bookings that do not belong to the current user. This is what the CB-Manager will see when they subscribe to the station calendar. You can use template tags here."
 msgstr "Dies ist die Beschreibung für Kalendereinträge von Buchungen, die nicht dem aktuell angemeldeten Nutzenden zugeordnet sind. Solche Einträge sind für Personen mit der Rolle „CB-Manager“ sichtbar, wenn sie den Kalender einer Station abonnieren. Hier können auch Template-Tags genutzt werden."
 
-#: includes/OptionsArray.php:1587
+#: includes/OptionsArray.php:1593
 msgid ""
 "\n"
 "Pick up: {{booking:pickupDatetime}}\n"
@@ -1387,56 +1393,56 @@ msgstr ""
 "Buchungscode: {{booking:formattedBookingCode}}\r\n"
 "E-Mail des Nutzenden: {{user:user_email}}"
 
-#: includes/OptionsArray.php:1602
+#: includes/OptionsArray.php:1608
 msgid "Advanced caching settings"
 msgstr "Erweiterte Cachingoptionen"
 
-#: includes/OptionsArray.php:1605
+#: includes/OptionsArray.php:1611
 msgid "Allows you to change options regarding the caching system"
 msgstr "Erlaubt die Anpassung der Optionen für das Caching-System"
 
-#: includes/OptionsArray.php:1608
+#: includes/OptionsArray.php:1614
 #: src/Service/Cache.php:495
 msgid "Clear Cache"
 msgstr "Cache leeren"
 
-#: includes/OptionsArray.php:1614
+#: includes/OptionsArray.php:1620
 msgid "Cache Adapter"
 msgstr "Cache Adapter"
 
-#: includes/OptionsArray.php:1621
+#: includes/OptionsArray.php:1627
 msgid "Location of cache"
 msgstr "Cache Pfad"
 
-#: includes/OptionsArray.php:1622
+#: includes/OptionsArray.php:1628
 msgid "The location of the cache. A directory for the filesystem cache, a REDIS DSN, ..."
 msgstr "Der Pfad zu dem Cache. Kann ein Ordner sein für den Dateisystem-Cache, eine REDIS DSN, ..."
 
-#: includes/OptionsArray.php:1628
+#: includes/OptionsArray.php:1634
 msgid "Current connection status"
 msgstr "Aktueller Verbindungsstatus"
 
-#: includes/OptionsArray.php:1634
+#: includes/OptionsArray.php:1640
 msgid "Periodical warmup through cronjob"
 msgstr "Regelmäßiges Aufwärmen durch einen Cronjob"
 
-#: includes/OptionsArray.php:1635
+#: includes/OptionsArray.php:1641
 msgid "Will periodically warm up the cache through a cronjob. This can be useful, when you have a lot of timeframes / bookings but your site is rarely accessed. <br> You NEED to hook WP-Cron Into the System Task Scheduler for this to have any positive effect. <b> You probably don't want this. </b>"
 msgstr "Wärmt den Cache regelmäßig über einen Cronjob auf. Das kann praktisch sein, wenn du viele Zeitrahmen / Buchungen in deiner Instanz hast, die Seite aber selten aufgerufen wird. <br> Damit dieses Feature funktioniert, muss WP-Cron in den System Task Scheduler eingebunden sein. <b> Höchstwahrscheinlich ist diese Einstellung nicht für deine Instanz geeignet. </b>"
 
-#: includes/OptionsArray.php:1640
+#: includes/OptionsArray.php:1646
 msgid "Every 10 minutes"
 msgstr "Alle 10 Minuten"
 
-#: includes/OptionsArray.php:1641
+#: includes/OptionsArray.php:1647
 msgid "Every 30 minutes"
 msgstr "Alle 30 Minuten"
 
-#: includes/OptionsArray.php:1642
+#: includes/OptionsArray.php:1648
 msgid "Every hour"
 msgstr "Jede Stunde"
 
-#: includes/OptionsArray.php:1643
+#: includes/OptionsArray.php:1649
 msgid "Every day"
 msgstr "Jeden Tag"
 
@@ -2870,28 +2876,28 @@ msgstr "E-Mail-Adresse des Artikelbetreuers"
 msgid "Email addresses to which notifications about a change of item status (restriction, breakdown) shall be sent. You can enter multiple addresses separated by commas."
 msgstr "E-Mail-Adressen die benachrichtigt werden soll, wenn eine Nutzungseinschränkung für den Artikel eingerichtet wurde (Hinweis oder Totalausfall). Es können mehrere Adressen durch Komma getrennt eingeben werden."
 
-#: src/Wordpress/CustomPostType/Item.php:292
+#: src/Wordpress/CustomPostType/Item.php:293
 msgid "Exclude from API"
 msgstr "In API verstecken"
 
-#: src/Wordpress/CustomPostType/Item.php:293
-msgid "When this box is checked, the item will not appear in any of the API shares."
-msgstr "Wenn diese Box angewählt ist taucht der Artikel in keiner der API Freigaben auf."
+#: src/Wordpress/CustomPostType/Item.php:294
+msgid "When this box is checked, the item will not appear in any of the Commons API shares or the GBFS API."
+msgstr ""
 
-#: src/Wordpress/CustomPostType/Item.php:308
+#: src/Wordpress/CustomPostType/Item.php:311
 msgid "Item Meta-Data"
 msgstr "Artikel Metadaten"
 
-#: src/Wordpress/CustomPostType/Item.php:349
-#: src/Wordpress/CustomPostType/Item.php:369
+#: src/Wordpress/CustomPostType/Item.php:352
+#: src/Wordpress/CustomPostType/Item.php:372
 msgid "Item Category"
 msgstr "Artikel-Kategorie"
 
-#: src/Wordpress/CustomPostType/Item.php:378
+#: src/Wordpress/CustomPostType/Item.php:381
 msgid "Add custom title for filter"
 msgstr "Benutzerdefinierten Titel für Filtergruppe hinzufügen"
 
-#: src/Wordpress/CustomPostType/Item.php:381
+#: src/Wordpress/CustomPostType/Item.php:384
 msgid "Define name that should be used for the category if it is displayed in the map as a filter group. You can also use this to add custom HTML to the category name. When left empty, the defined name of the category will be used."
 msgstr "Legt den Namen fest, der für die Kategorie verwendet werden soll, wenn sie in der Karte als Teil der Filtergruppe angezeigt wird. Hier kann auch benutzerdefinierter HTML-Code zum Kategorienamen hinzugefügt werden. Bleibt der Eintrag leer, wird der Standard Name der Kategorie verwendet."
 
