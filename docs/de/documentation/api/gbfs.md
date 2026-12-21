@@ -1,8 +1,8 @@
 # GBFS
 
 ::: tip Aktivierung der API
-Die API ist standardmäßig deaktiviert und es gibt keine Verbindungen zu externen Services oder Plattformen.
-Die API aktivierst du über die Einstellungen (s.u.).
+Die API ist standardmäßig deaktiviert.
+Sie kann in den [API Einstellungen](commonsbooking-api) aktiviert werden.
 :::
 
 
@@ -18,18 +18,6 @@ Aktuell wird die Version 3.1-RC3 der _General Bikeshare Feed Specification_ ([GB
 * vehicle_availability.json
 * vehicle_types.json
 * gbfs.json (Discovery)
-
-##  Einstellungen
-
-Die API erreichst du über _Einstellungen_ -> _CommonsBooking_ -> Tab: _API / Export_.
-
-* API aktivieren: Aktiviert generell den API-Zugriff (auch für die [Commons API](commonsbooking-api)).
-
-### Artikel von der API ausschliessen
-
-Wenn Artikel nicht in der API erscheinen sollen, müssen diese explizit ausgeschlossen werden.
-Diese Einstellungen kann auf Artikelebene vorgenommen werden, wenn die API aktiviert ist.
-Wenn in der Artikel-Ansicht der Haken im entsprechenden Meta-Feld gesetzt ist, tauchen diese Artikel nicht in den API Routen auf.
 
 ## Zu vehicle_types.json
 

@@ -8,14 +8,14 @@ The API is based on the [REST API implemented in WordPress](https://developer.wo
 
 ::: tip Activating the API
 The API is disabled by default and there are no connections to external services or platforms.
-You activate the API via the settings (see below) and the checkbox "Enable API".
+You activate the API via the settings (see below).
 :::
 
 ## General settings
 
 You can access the API via _Settings_ -> _CommonsBooking_ -> Tab: _API / Export_.
 
-  * Activate API: Generally activates API access
+  * Activate API: Generally activates API access (including the [GBFS API](gbfs))
   * Enable API Access without API-Key: If this option is enabled, the API can be accessed without an individual API key. This setting is useful if you want to share your data with multiple platforms.
   * API shares: The interface can be enabled for different endpoints or requesting pages. To control access rights accordingly, you can also create multiple different shares.
 
@@ -28,7 +28,9 @@ You can access the API via _Settings_ -> _CommonsBooking_ -> Tab: _API / Export_
 
 ## Excluding items from the API
 
-If you do not want certain items to appear in the API, they must be explicitly excluded. These settings can be configured at item level; if the relevant checkbox is ticked, these items will not appear in the API routes.
+If you do not want certain items to appear in the API, they must be explicitly excluded. 
+
+These settings can be configured at item level (when the API is enabled); if the relevant checkbox is ticked, these items will not appear in the API routes.
 
 ## API route specification
 
