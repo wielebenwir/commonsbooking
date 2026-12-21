@@ -296,12 +296,9 @@ class Booking {
 			}
 		}
 
-		self::saveGridSizes( $postId, $locationId, $itemId, $repetitionStart, $repetitionEnd );
-
-		$bookingModel = \CommonsBooking\Repository\Booking::getPostById( $postId );
 		// we need some meta-fields from bookable-timeframe, so we assign them here to the booking-timeframe
 		try {
-			$bookingModel->assignBookableTimeframeFields();
+			$bookingModel = self::assignTimeframeDerivedMeta( $postId );
 			if ( $overbookedDays > 0 ) { // avoid setting the value when not present (for example when updating the booking)
 				$bookingModel->setOverbookedDays( $overbookedDays );
 			}
@@ -360,6 +357,35 @@ class Booking {
 				\CommonsBooking\Model\Booking::END_TIMEFRAME_GRIDSIZE,
 				$endTimeFrame->getGridSize()
 			);
+		}
+	}
+
+	/**
+	 * Saves the meta that pickupDatetime() / returnDatetime() depend on, the same way for frontend and admin saves (#2419):
+	 * grid sizes and the fields copied from the bookable timeframe.
+	 *
+	 * @param int|\WP_Error $postId not checked for WP_Error yet in handleBookingRequest
+	 *
+	 * @return \CommonsBooking\Model\Booking
+	 */
+	public static function assignTimeframeDerivedMeta( $postId ): \CommonsBooking\Model\Booking {
+		$booking = \CommonsBooking\Repository\Booking::getPostById( $postId );
+		self::saveGridSizes( $postId, $booking->getLocationID(), $booking->getItemID(), $booking->getStartDate(), $booking->getRawEndDate() );
+		$booking->assignBookableTimeframeFields();
+
+		return $booking;
+	}
+
+	/**
+	 * CMB2 saves repetition-end as hh:mm:00, the frontend as hh:mm:59 (end of slot). returnDatetime() expects hh:mm:59.
+	 * Admin flow only: frontend ends are not always hh:mm:59 and bookings are looked up by their exact end.
+	 *
+	 * @param int $postId the booking.
+	 */
+	public static function alignRepetitionEndToMinuteEnd( int $postId ): void {
+		$repetitionEnd = intval( get_post_meta( $postId, \CommonsBooking\Model\Timeframe::REPETITION_END, true ) );
+		if ( $repetitionEnd ) {
+			update_post_meta( $postId, \CommonsBooking\Model\Timeframe::REPETITION_END, $repetitionEnd - ( $repetitionEnd % 60 ) + 59 );
 		}
 	}
 }
