@@ -35,10 +35,9 @@
       "type": "vcs",
       "url": "https://github.com/wielebenwir/cmb2-field-ajax-search"
     }
-
   ],
   "require": {
-    "php": ">=8.1",
+    "php": ">8.1.0 <=8.5",
     "cmb2/cmb2": "^2.10.1",
     "mustardbees/cmb-field-select2": "^3.0.6",
     "geocoder-php/nominatim-provider": "^5.7",
@@ -68,7 +67,8 @@
     "phpstan/extension-installer": "^1.4",
     "ext-libxml": "*",
     "ext-dom": "*",
-    "phpbench/phpbench": "^1.4"
+    "phpbench/phpbench": "^1.4",
+    "staabm/phpstan-todo-by": "^0.2.0"
   },
   "scripts": {
     "post-install-cmd": [
