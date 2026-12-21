@@ -14,6 +14,8 @@ class RestrictionTest extends CustomPostTypeTest {
 
 	protected $timeframeId;
 	protected $restrictionId;
+	private $oldDateFormat;
+	private $frenchLocale;
 
 	/**
 	 * We cannot test the getting for items and locations separately, because the filterPosts method in the restriction repository will filter
@@ -36,7 +38,7 @@ class RestrictionTest extends CustomPostTypeTest {
 	 * was deleted on save and a day <= 12 had day and month swapped.
 	 */
 	public function testSaveRestrictionWithDayFirstDateFormat() {
-		add_filter( 'locale', fn() => 'fr_FR' );
+		add_filter( 'locale', $this->frenchLocale );
 		update_option( 'date_format', 'd/m/Y' );
 		$restrictionId = $this->createRestriction( RestrictionModel::TYPE_REPAIR, $this->locationId, $this->itemId, strtotime( self::CURRENT_DATE ), null );
 
@@ -61,7 +63,7 @@ class RestrictionTest extends CustomPostTypeTest {
 	}
 
 	public function testDatepickerDateFormatUsesNumericDateFormatOnly() {
-		add_filter( 'locale', fn() => 'fr_FR' );
+		add_filter( 'locale', $this->frenchLocale );
 		update_option( 'date_format', 'Y-m-d' );
 		$this->assertSame( 'Y-m-d', Helper::getDatepickerDateFormat() );
 		update_option( 'date_format', 'j F Y' ); // month names can't be parsed back
@@ -72,6 +74,8 @@ class RestrictionTest extends CustomPostTypeTest {
 
 	protected function setUp(): void {
 		parent::setUp();
+		$this->oldDateFormat = get_option( 'date_format' );
+		$this->frenchLocale  = fn() => 'fr_FR';
 		$this->timeframeId   = $this->createBookableTimeFrameIncludingCurrentDay();
 		$this->restrictionId = $this->createRestriction(
 			'hint',
@@ -83,6 +87,9 @@ class RestrictionTest extends CustomPostTypeTest {
 	}
 
 	protected function tearDown(): void {
+		// BaseTestCase does not roll back options or hooks, so restore them for later tests
+		remove_filter( 'locale', $this->frenchLocale );
+		update_option( 'date_format', $this->oldDateFormat );
 		parent::tearDown();
 	}
 }
