@@ -12,7 +12,7 @@
 		"@babel/preset-env": "^7.29.7",
 		"@wordpress/env": "^12.4.1",
 		"commons-api": "git+https://github.com/wielebenwir/commons-api.git",
-		"cypress": "^16.5.1",
+		"cypress": "^16.6.0",
 		"editorconfig": "^4.0.1",
 		"grunt": "^1.6.3",
 		"grunt-babel": "^8.0.0",
