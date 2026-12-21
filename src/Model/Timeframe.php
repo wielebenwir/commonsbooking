@@ -7,6 +7,7 @@ use CommonsBooking\Exception\TimeframeInvalidException;
 use CommonsBooking\Helper\Wordpress;
 use DateTime;
 use Exception;
+use InvalidArgumentException;
 
 /**
  * This class holds functionality for the timeframe post.
@@ -1041,6 +1042,35 @@ class Timeframe extends CustomPost {
 	 */
 	public function getWeekDays() {
 		return $this->getMeta( 'weekdays' );
+	}
+
+	/**
+	 * Gets the selection type for item / location for the current timeframe.
+	 * This can mean if assignment of items / locations is done manually or based on category or all items.
+	 *
+	 * This is either one of SELECTION_MANUAL_ID, SELECTION_CATEGORY_ID or SELECTION_ALL_ID.
+	 *
+	 * Could be refactored to return an enum in the future.
+	 *
+	 * @param 'item' | 'location' $selectOf
+	 * @return self::SELECTION_MANUAL_ID | self::SELECTION_CATEGORY_ID | self::SELECTION_ALL_ID
+	 */
+	public function getSelectionType( string $selectOf ): int {
+		if ( $selectOf === 'item' ) {
+			$value = $this->getMeta( self::META_ITEM_SELECTION_TYPE );
+		} elseif ( $selectOf === 'location' ) {
+			$value = $this->getMeta( self::META_LOCATION_SELECTION_TYPE );
+		} else {
+			throw new InvalidArgumentException( 'must be either called with item or location' );
+		}
+
+		$value = intval( $value );
+
+		if ( $value !== self::SELECTION_MANUAL_ID && $value !== self::SELECTION_CATEGORY_ID && $value !== self::SELECTION_ALL_ID ) {
+			throw new InvalidArgumentException( 'Invalid selection type set in timeframe' );
+		} else {
+			return $value;
+		}
 	}
 
 	/**

@@ -30,7 +30,7 @@ class MapDataBench extends BenchmarkCase {
 	 * Baseline: only location and item data
 	 *
 	 * @Iterations(3)
-	 * @Revs(3)
+	 * @Revs(1)
 	 */
 	public function benchLoadMapData(): void {
 		$this->map->get_locations( [] );
@@ -41,7 +41,7 @@ class MapDataBench extends BenchmarkCase {
 	 * of the map popup / filter enabled (@see MapData::get_locations()).
 	 *
 	 * @Iterations(3)
-	 * @Revs(3)
+	 * @Revs(1)
 	 */
 	public function benchLoadMapDataWithAvailability(): void {
 		$locations = $this->map->get_locations( [] );

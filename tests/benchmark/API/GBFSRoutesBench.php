@@ -16,7 +16,7 @@ class GBFSRoutesBench extends BenchmarkCase {
 
 	/**
 	 * @Iterations(3)
-	 * @Revs(3)
+	 * @Revs(1)
 	 */
 	public function benchVehicleAvailabilityRoute(): void {
 		rest_do_request( new \WP_REST_Request( 'GET', '/commonsbooking/v1/vehicle_availability.json' ) );
@@ -24,7 +24,7 @@ class GBFSRoutesBench extends BenchmarkCase {
 
 	/**
 	 * @Iterations(3)
-	 * @Revs(3)
+	 * @Revs(1)
 	 */
 	public function benchStationStatusRoute(): void {
 		rest_do_request( new \WP_REST_Request( 'GET', '/commonsbooking/v1/station_status.json' ) );
@@ -32,7 +32,7 @@ class GBFSRoutesBench extends BenchmarkCase {
 
 	/**
 	 * @Iterations(3)
-	 * @Revs(3)
+	 * @Revs(1)
 	 */
 	public function benchVehicleStatusRoute(): void {
 		rest_do_request( new \WP_REST_Request( 'GET', '/commonsbooking/v1/vehicle_status.json' ) );

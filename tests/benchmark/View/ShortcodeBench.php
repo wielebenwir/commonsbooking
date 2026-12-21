@@ -14,7 +14,7 @@ class ShortcodeBench extends BenchmarkCase {
 
 	/**
 	 * @Iterations(3)
-	 * @Revs(3)
+	 * @Revs(1)
 	 */
 	public function benchItemsShortcode(): void {
 		Item::shortcode( [] );
@@ -22,7 +22,7 @@ class ShortcodeBench extends BenchmarkCase {
 
 	/**
 	 * @Iterations(3)
-	 * @Revs(3)
+	 * @Revs(1)
 	 */
 	public function benchLocationsShortcode(): void {
 		Location::shortcode( [] );
