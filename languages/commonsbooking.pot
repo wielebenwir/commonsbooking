@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-14T15:10:10+00:00\n"
+"POT-Creation-Date: 2026-12-21T17:16:52+00:00\n"
 "Project-Id-Version: Commons Booking 2.11.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commonsbooking\n"
 "X-Domain: commonsbooking\n"
@@ -1263,7 +1263,7 @@ msgid "Allows you to change options regarding the caching system"
 msgstr ""
 
 #: includes/OptionsArray.php:1608
-#: src/Service/Cache.php:494
+#: src/Service/Cache.php:495
 msgid "Clear Cache"
 msgstr ""
 
@@ -1921,41 +1921,41 @@ msgstr ""
 msgid "Booking rules: No rule type specified."
 msgstr ""
 
-#: src/Service/Cache.php:159
+#: src/Service/Cache.php:160
 msgid "Filesystem"
 msgstr ""
 
 #. translators: %s directory path of the operating system
-#: src/Service/Cache.php:165
+#: src/Service/Cache.php:166
 #, php-format
 msgid "Directory %s could not be written to."
 msgstr ""
 
-#: src/Service/Cache.php:176
+#: src/Service/Cache.php:177
 msgid "Redis"
 msgstr ""
 
-#: src/Service/Cache.php:186
+#: src/Service/Cache.php:187
 msgid "Disabled"
 msgstr ""
 
-#: src/Service/Cache.php:452
+#: src/Service/Cache.php:453
 msgid "Connection status:"
 msgstr ""
 
-#: src/Service/Cache.php:458
+#: src/Service/Cache.php:459
 msgid "Cache was disabled through external setting. Please see the documentation for more information."
 msgstr ""
 
-#: src/Service/Cache.php:461
+#: src/Service/Cache.php:462
 msgid "Cache is disabled."
 msgstr ""
 
-#: src/Service/Cache.php:464
+#: src/Service/Cache.php:465
 msgid "Cache adapter successfully connected."
 msgstr ""
 
-#: src/Service/Cache.php:489
+#: src/Service/Cache.php:490
 msgid "Clear all cache items"
 msgstr ""
 
