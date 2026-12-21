@@ -14,7 +14,7 @@ class Location extends View {
 	 *
 	 * @param WP_Post|null $post
 	 *
-	 * @return array
+	 * @return array<string, mixed>
 	 * @throws Exception
 	 */
 	public static function getTemplateData( ?WP_Post $post = null ): array {
@@ -40,7 +40,7 @@ class Location extends View {
 			$args = [
 				'post'      => $post,
 				'actionUrl' => admin_url( 'admin.php' ),
-				'location'  => new \CommonsBooking\Model\Location( $location ),
+				'location'  => \CommonsBooking\Repository\Location::getPostById( $location->ID ),
 				'postUrl'   => get_permalink( $location ),
 				'type'      => Timeframe::BOOKING_ID,
 				'restrictions' => \CommonsBooking\Repository\Restriction::get(
@@ -63,7 +63,7 @@ class Location extends View {
 					}
 				}
 			} else {
-				$args['item'] = new \CommonsBooking\Model\Item( get_post( $item ) );
+				$args['item'] = \CommonsBooking\Repository\Item::getPostById( $item );
 			}
 
 			$calendarData          = Calendar::getCalendarDataArray(
@@ -85,12 +85,12 @@ class Location extends View {
 	 *
 	 * A list of locations with timeframes.
 	 *
-	 * @param $atts
+	 * @param array<string, mixed>|string $atts
 	 *
 	 * @return false|string
 	 * @throws Exception
 	 */
-	public static function shortcode( $atts ) {
+	public static function shortcode( $atts ): string|false {
 		global $templateData;
 		$templateData = [];
 		$locations    = [];
@@ -139,7 +139,7 @@ class Location extends View {
 	 *
 	 * @return void
 	 */
-	public static function renderLocationMap( \CommonsBooking\Model\Location $post ) {
+	public static function renderLocationMap( \CommonsBooking\Model\Location $post ): void {
 		// renders map for location-calendar-header template, only renders when set as option
 		if ( $post->getMeta( 'loc_showmap' ) ) {
 			$latitude  = $post->getMeta( 'geo_latitude' );

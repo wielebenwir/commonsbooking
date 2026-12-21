@@ -18,6 +18,11 @@ on:
   # Allow manually triggering the workflow.
   workflow_dispatch:
 
+# We only need to read with GITHUB_TOKEN here.
+permissions:
+  contents: read
+  issues: read
+
 jobs:
   phpstan:
     name: 'WP latest on PHP 8.5'
@@ -47,7 +52,7 @@ jobs:
     #- uses: actions/checkout@v7
     #- uses: php-actions/composer@v6
 
-    - name: PHPStan Static Analysis
-      uses: php-actions/phpstan@v3
-      with:
-        configuration: phpstan.neon
+    - name: PHPStan
+      run: vendor/bin/phpstan analyse -c phpstan.ci.neon --memory-limit=1G
+      env:
+        TODO_BY_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

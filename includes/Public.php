@@ -7,6 +7,11 @@ use CommonsBooking\View\Calendar;
 use CommonsBooking\View\View;
 
 
+/**
+ * Enqueues the public facing styles and scripts.
+ *
+ * @return void
+ */
 function commonsbooking_public() {
 
 	wp_enqueue_style(
@@ -125,20 +130,26 @@ add_action( 'wp_ajax_nopriv_cb_bookings_data', array( Booking::class, 'getTempla
 add_action( 'wp_ajax_cb_cache_warmup', array( \CommonsBooking\Plugin::class, 'warmupCache' ) );
 add_action( 'wp_ajax_nopriv_cb_cache_warmup', array( \CommonsBooking\Plugin::class, 'warmupCache' ) );
 
-if ( is_admin() ) {
-	// migration AJAX
-	add_action( 'wp_ajax_cb_start_migration', array( Migration::class, 'migrateAll' ) );
-	add_action( 'wp_ajax_cb_start_booking_migration', array( \CommonsBooking\Migration\Booking::class, 'ajaxMigrate' ) );
-	add_action( 'wp_ajax_cb_run_upgrade', array( \CommonsBooking\Service\Upgrade::class, 'runAJAXUpgradeTasks' ) );
-	add_action( 'wp_ajax_cb_export_timeframes', array( \CommonsBooking\Service\TimeframeExport::class, 'ajaxExportCsv' ) );
+// adds ajax actions for admin users only
+add_action(
+	'init',
+	function () {
+		if ( commonsbooking_isCurrentUserAdmin() ) {
+			// migration AJAX
+			add_action( 'wp_ajax_cb_start_migration', array( Migration::class, 'migrateAll' ) );
+			add_action( 'wp_ajax_cb_start_booking_migration', array( \CommonsBooking\Migration\Booking::class, 'ajaxMigrate' ) );
+			add_action( 'wp_ajax_cb_run_upgrade', array( \CommonsBooking\Service\Upgrade::class, 'runAJAXUpgradeTasks' ) );
+			add_action( 'wp_ajax_cb_export_timeframes', array( \CommonsBooking\Service\TimeframeExport::class, 'ajaxExportCsv' ) );
 
-	// getting bookable Location for item AJAX
-	add_action( 'wp_ajax_cb_get_bookable_location', array( \CommonsBooking\View\Booking::class, 'getLocationForItem_AJAX' ) );
+			// getting bookable Location for item AJAX
+			add_action( 'wp_ajax_cb_get_bookable_location', array( \CommonsBooking\View\Booking::class, 'getLocationForItem_AJAX' ) );
 
-	// getting booking code for new backend booking AJAX
-	add_action( 'wp_ajax_cb_get_booking_code', array( \CommonsBooking\View\Booking::class, 'getBookingCode_AJAX' ) );
-	add_action( 'wp_ajax_cb_orphaned_booking_migration', array( \CommonsBooking\Service\MassOperations::class, 'ajaxMigrateOrphaned' ) );
-}
+			// getting booking code for new backend booking AJAX
+			add_action( 'wp_ajax_cb_get_booking_code', array( \CommonsBooking\View\Booking::class, 'getBookingCode_AJAX' ) );
+			add_action( 'wp_ajax_cb_orphaned_booking_migration', array( \CommonsBooking\Service\MassOperations::class, 'ajaxMigrateOrphaned' ) );
+		}
+	}
+);
 
 // Map ajax
 add_action( 'wp_ajax_cb_map_locations', array( MapData::class, 'get_locations' ) );
@@ -146,8 +157,13 @@ add_action( 'wp_ajax_nopriv_cb_map_locations', array( MapData::class, 'get_locat
 add_action( 'wp_ajax_cb_map_geo_search', array( MapData::class, 'geo_search' ) );
 add_action( 'wp_ajax_nopriv_cb_map_geo_search', array( MapData::class, 'geo_search' ) );
 
-// Query vars
-function commonsbooking_query_vars( $qvars ) {
+/**
+ * Attaches our custom query vars to the WordPress query_vars hook.
+ *
+ * @param String[] $qvars
+ * @return String[]
+ */
+function commonsbooking_query_vars( $qvars ): array {
 	$qvars[] = 'cb-location';
 	$qvars[] = 'cb-item';
 	$qvars[] = 'cb-type';

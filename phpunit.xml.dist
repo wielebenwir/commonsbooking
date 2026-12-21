@@ -14,6 +14,12 @@
 			<directory>tests/php</directory>
 		</testsuite>
 	</testsuites>
+	<groups>
+		<exclude>
+			<!-- tests calling external services, run them explicitly via the group CLI option, see GeoHelperTest -->
+			<group>external-http</group>
+		</exclude>
+	</groups>
     <php>
         <ini name="xdebug.mode" value="coverage" />
     </php>
