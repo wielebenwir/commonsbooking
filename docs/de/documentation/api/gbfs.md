@@ -1,5 +1,11 @@
 # GBFS
 
+::: tip Aktivierung der API
+Die API ist standardmäßig deaktiviert.
+Sie kann in den [API Einstellungen](commonsbooking-api) aktiviert werden.
+:::
+
+
 Diese Schnittstelle stellt Daten der [Standorte](../first-steps/create-location),
 [Artikel](../first-steps/create-item) und deren Verfügbarkeit über die
 [Zeitrahmen](../first-steps/booking-timeframes-manage) in einem stadardisierten Schema bereit.

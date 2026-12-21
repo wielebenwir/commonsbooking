@@ -5,7 +5,7 @@ namespace CommonsBooking\Tests\Benchmark\Wordpress\CustomPostType;
 use CommonsBooking\Repository\BookingCodes;
 use CommonsBooking\Settings\Settings;
 use CommonsBooking\Tests\Benchmark\BenchmarkCase;
-use CommonsBooking\Wordpress\CustomPostType\Booking;
+use CommonsBooking\Service\Booking;
 
 class BookingBench extends BenchmarkCase {
 
@@ -30,7 +30,7 @@ class BookingBench extends BenchmarkCase {
 	 * @BeforeMethods({"setUp", "enableBookingRule"})
 	 * @AfterMethods({"tearDown"})
 	 * @Iterations(6)
-	 * @Revs(3)
+	 * @Revs(1)
 	 * @ParamProviders({"provideBookingRules"})
 	 */
 	public function benchBookingLifecycleWithBookingRule( array $params ): void {
