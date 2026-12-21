@@ -356,6 +356,15 @@ class Timeframe extends PostRepository {
 			];
 		}
 
+		// request can either be for timeframe or booking
+		$isBooking = array_intersect(
+			$types,
+			[
+				\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_ID,
+				\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_CANCELED_ID,
+			]
+		);
+
 		$customId  = md5( serialize( $types ) );
 		$cacheItem = Plugin::getCacheItem( $customId );
 		if ( $cacheItem ) {
@@ -398,20 +407,16 @@ class Timeframe extends PostRepository {
 				);
 			}
 
-			// Bookings are stored in their own post type. If no booking type is requested,
-			// only timeframe posts can match, so we limit the lookup to those. Otherwise the
-			// database has to scan the type meta of every booking, which is slow on large instances.
-			$postTypeQuery = '';
-			$bookingTypes  = [
-				\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_ID,
-				\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_CANCELED_ID,
-			];
-			if ( ! array_intersect( $types, $bookingTypes ) ) {
-				$postTypeQuery = "INNER JOIN {$wpdb->posts} p ON
-                    p.ID = pm1.post_id AND
-                    p.post_type = '" . \CommonsBooking\Wordpress\CustomPostType\Timeframe::$postType . "'
-                ";
-			}
+			// We check against types in the postmeta table too, this saves us having to examine
+			// a lot of rows on instances with many bookings (see #2479)
+			$postType = $isBooking
+				? \CommonsBooking\Wordpress\CustomPostType\Booking::$postType
+				: \CommonsBooking\Wordpress\CustomPostType\Timeframe::$postType;
+
+			$postTypeQuery = "INNER JOIN {$wpdb->posts} p ON
+   				 p.ID = pm1.post_id AND
+    			 p.post_type = '{$postType}'
+				";
 
 			// Complete query, including types
 			$query = "
