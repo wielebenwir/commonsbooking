@@ -807,7 +807,7 @@ class BookingTest extends CustomPostTypeTest {
 
 		( new Booking() )->registerMetabox();
 		$cmb = cmb2_get_metabox( Booking::$postType . '-custom-fields' );
-		\CMB2_hookup::maybe_init_and_hookup( $cmb );
+		\CMB2_Hookup::maybe_init_and_hookup( $cmb );
 
 		// values as the edit form posts them, untouched start time in site time format; unticked checkboxes (full-day) are not sent
 		$_POST    = [
