@@ -1,5 +1,9 @@
 # GBFS
 
+::: tip Enabling the API
+The API is disabled by default. You may enable the API through the [API settings](commonsbooking-api).
+:::
+
 This interface provides data of [locations](../first-steps/create-location),
 [items](../first-steps/create-item) and their availability via
 [timeframes](../first-steps/booking-timeframes-manage) in a standardized schema.
