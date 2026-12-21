@@ -356,14 +356,24 @@ class Timeframe extends PostRepository {
 			];
 		}
 
-		// request can either be for timeframe or booking
-		$isBooking = array_intersect(
-			$types,
-			[
-				\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_ID,
-				\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_CANCELED_ID,
-			]
-		);
+		// request can be for timeframes, bookings or both (e.g. the default types)
+		$bookingTypes   = [
+			\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_ID,
+			\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKING_CANCELED_ID,
+		];
+		$timeframeTypes = [
+			\CommonsBooking\Wordpress\CustomPostType\Timeframe::BOOKABLE_ID,
+			\CommonsBooking\Wordpress\CustomPostType\Timeframe::HOLIDAYS_ID,
+			\CommonsBooking\Wordpress\CustomPostType\Timeframe::OFF_HOLIDAYS_ID,
+			\CommonsBooking\Wordpress\CustomPostType\Timeframe::REPAIR_ID,
+		];
+		$postTypes      = [];
+		if ( array_intersect( $types, $bookingTypes ) ) {
+			$postTypes[] = \CommonsBooking\Wordpress\CustomPostType\Booking::$postType;
+		}
+		if ( array_intersect( $types, $timeframeTypes ) ) {
+			$postTypes[] = \CommonsBooking\Wordpress\CustomPostType\Timeframe::$postType;
+		}
 
 		$customId  = md5( serialize( $types ) );
 		$cacheItem = Plugin::getCacheItem( $customId );
@@ -409,13 +419,9 @@ class Timeframe extends PostRepository {
 
 			// We check against types in the postmeta table too, this saves us having to examine
 			// a lot of rows on instances with many bookings (see #2479)
-			$postType = $isBooking
-				? \CommonsBooking\Wordpress\CustomPostType\Booking::$postType
-				: \CommonsBooking\Wordpress\CustomPostType\Timeframe::$postType;
-
 			$postTypeQuery = "INNER JOIN {$wpdb->posts} p ON
-   				 p.ID = pm1.post_id AND
-    			 p.post_type = '{$postType}'
+				p.ID = pm1.post_id AND
+				p.post_type IN ('" . implode( "','", $postTypes ) . "')
 				";
 
 			// Complete query, including types
