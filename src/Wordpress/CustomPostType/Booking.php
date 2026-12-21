@@ -148,8 +148,8 @@ class Booking extends Timeframe {
 			// update this post
 			wp_update_post( $postarr, true, true );
 
-			self::alignRepetitionEndToMinuteEnd( $post_id );
-			self::assignTimeframeDerivedMeta( $post_id );
+			\CommonsBooking\Service\Booking::alignRepetitionEndToMinuteEnd( $post_id );
+			\CommonsBooking\Service\Booking::assignTimeframeDerivedMeta( $post_id );
 
 			// run validation only on new posts (the submit button is only available on new posts)
 			if ( array_key_exists( self::SUBMIT_BUTTON_ID, $_REQUEST ) ) {
