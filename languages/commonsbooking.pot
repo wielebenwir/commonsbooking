@@ -8,7 +8,7 @@ msgstr ""
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"POT-Creation-Date: 2026-12-21T18:21:31+00:00\n"
+"POT-Creation-Date: 2026-12-21T18:38:05+00:00\n"
 "Project-Id-Version: Commons Booking 2.11.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commonsbooking\n"
 "X-Domain: commonsbooking\n"
@@ -1678,6 +1678,12 @@ msgstr ""
 msgid "Mass Operations"
 msgstr ""
 
+#: src/Repository/Booking.php:210
+#: src/Service/Booking.php:210
+#: src/Service/Booking.php:255
+msgid "There is already a booking in this time-range. This notice may also appear if there is an unconfirmed booking in the requested period. Unconfirmed bookings are deleted after about 10 minutes. Please try again in a few minutes."
+msgstr ""
+
 #: src/Repository/BookingCodes.php:337
 msgid "No booking codes could be created because there were no booking codes to choose from. Please set some booking codes in the CommonsBooking settings."
 msgstr ""
@@ -1710,36 +1716,35 @@ msgstr ""
 msgid "Your reservation has expired, please try to book again"
 msgstr ""
 
-#: src/Service/Booking.php:202
-#: src/Service/Booking.php:247
-msgid "There is already a booking in this time-range. This notice may also appear if there is an unconfirmed booking in the requested period. Unconfirmed bookings are deleted after about 10 minutes. Please try again in a few minutes."
+#: src/Service/Booking.php:195
+msgid "This item is currently being booked. Please try again in a few seconds."
 msgstr ""
 
-#: src/Service/Booking.php:215
-#: src/Service/Booking.php:269
+#: src/Service/Booking.php:223
+#: src/Service/Booking.php:277
 msgid "Invalid booking request. Please try again."
 msgstr ""
 
-#: src/Service/Booking.php:231
+#: src/Service/Booking.php:239
 msgid "Booking canceled."
 msgstr ""
 
-#: src/Service/Booking.php:255
+#: src/Service/Booking.php:263
 msgid "status changed by admin user via frontend. New status: "
 msgstr ""
 
-#: src/Service/Booking.php:262
+#: src/Service/Booking.php:270
 #: src/Wordpress/CustomPostType/Booking.php:343
 #: src/Wordpress/CustomPostType/Booking.php:533
 #: src/Wordpress/CustomPostType/Timeframe.php:133
 msgid "Booking"
 msgstr ""
 
-#: src/Service/Booking.php:307
+#: src/Service/Booking.php:318
 msgid "There was an error while saving the booking. Please try again. Thrown error:"
 msgstr ""
 
-#: src/Service/Booking.php:324
+#: src/Service/Booking.php:335
 msgid "There was an error while saving the booking. Please try again. Resulting WP_ERROR: "
 msgstr ""
 

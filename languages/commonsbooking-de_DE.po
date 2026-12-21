@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: English <kde-i18n-doc@kde.org>\n"
 "Last-Translator: Christian Wenzel <christian@wielebenwir.de>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-21T18:21:33+00:00\n"
+"PO-Revision-Date: 2026-12-21T18:38:06+00:00\n"
 "POT-Creation-Date: 2023-09-15T04:04:14+02:00\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: \n"
@@ -1811,6 +1811,12 @@ msgstr "Standort-Kategorien"
 msgid "Mass Operations"
 msgstr "Massenverarbeitung"
 
+#: src/Repository/Booking.php:210
+#: src/Service/Booking.php:210
+#: src/Service/Booking.php:255
+msgid "There is already a booking in this time-range. This notice may also appear if there is an unconfirmed booking in the requested period. Unconfirmed bookings are deleted after about 10 minutes. Please try again in a few minutes."
+msgstr "Es gibt bereits eine Buchung in diesem Zeitraum. Dieser Hinweis kann auch erscheinen, wenn es eine unbestätigte Buchung in dem gewünschten Zeitraum gibt. Unbestätigte Buchungen werden nach etwa 10 Minuten gelöscht. Bitte versuche es in ein paar Minuten erneut."
+
 #: src/Repository/BookingCodes.php:337
 msgid "No booking codes could be created because there were no booking codes to choose from. Please set some booking codes in the CommonsBooking settings."
 msgstr "Es konnten keine Buchungscodes erstellt werden, da keine Buchungscodes zur Auswahl standen. Bitte lege einige Buchungscodes in den CommonsBooking-Einstellungen fest."
@@ -1843,36 +1849,35 @@ msgstr "Das Start- und/oder Enddatum fehlt."
 msgid "Your reservation has expired, please try to book again"
 msgstr "Deine Reservierung ist abgelaufen, bitte versuche erneut zu buchen"
 
-#: src/Service/Booking.php:202
-#: src/Service/Booking.php:247
-msgid "There is already a booking in this time-range. This notice may also appear if there is an unconfirmed booking in the requested period. Unconfirmed bookings are deleted after about 10 minutes. Please try again in a few minutes."
-msgstr "Es gibt bereits eine Buchung in diesem Zeitraum. Dieser Hinweis kann auch erscheinen, wenn es eine unbestätigte Buchung in dem gewünschten Zeitraum gibt. Unbestätigte Buchungen werden nach etwa 10 Minuten gelöscht. Bitte versuche es in ein paar Minuten erneut."
+#: src/Service/Booking.php:195
+msgid "This item is currently being booked. Please try again in a few seconds."
+msgstr ""
 
-#: src/Service/Booking.php:215
-#: src/Service/Booking.php:269
+#: src/Service/Booking.php:223
+#: src/Service/Booking.php:277
 msgid "Invalid booking request. Please try again."
 msgstr "Ungültige Buchungsanfrage. Bitte erneut versuchen."
 
-#: src/Service/Booking.php:231
+#: src/Service/Booking.php:239
 msgid "Booking canceled."
 msgstr "Buchung storniert."
 
-#: src/Service/Booking.php:255
+#: src/Service/Booking.php:263
 msgid "status changed by admin user via frontend. New status: "
 msgstr ""
 
-#: src/Service/Booking.php:262
+#: src/Service/Booking.php:270
 #: src/Wordpress/CustomPostType/Booking.php:343
 #: src/Wordpress/CustomPostType/Booking.php:533
 #: src/Wordpress/CustomPostType/Timeframe.php:133
 msgid "Booking"
 msgstr "Buchung"
 
-#: src/Service/Booking.php:307
+#: src/Service/Booking.php:318
 msgid "There was an error while saving the booking. Please try again. Thrown error:"
 msgstr "Es gab einen Fehler während der Buchung. Geworfener Fehler:"
 
-#: src/Service/Booking.php:324
+#: src/Service/Booking.php:335
 msgid "There was an error while saving the booking. Please try again. Resulting WP_ERROR: "
 msgstr "Es gab einen Fehler während der Buchung. WP_ERROR: "
 
