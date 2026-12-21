@@ -453,7 +453,7 @@ class Booking extends Timeframe {
 	 * @return \CommonsBooking\Model\Booking
 	 */
 	private static function assignTimeframeDerivedMeta( $postId ): \CommonsBooking\Model\Booking {
-		$booking = new \CommonsBooking\Model\Booking( $postId );
+		$booking = \CommonsBooking\Repository\Booking::getPostById( $postId );
 		self::saveGridSizes( $postId, $booking->getLocationID(), $booking->getItemID(), $booking->getStartDate(), $booking->getRawEndDate() );
 		$booking->assignBookableTimeframeFields();
 
