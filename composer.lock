@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "fd319268cf50e33b1eb2c6ea272904ec",
+    "content-hash": "ddd99379178325925767ec20a0da9da7",
     "packages": [
         {
             "name": "clue/stream-filter",
@@ -6676,5 +6676,5 @@
         "ext-libxml": "*",
         "ext-dom": "*"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

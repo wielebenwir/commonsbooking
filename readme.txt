@@ -4,7 +4,7 @@ Donate link: https://www.wielebenwir.de/verein/unterstutzen
 Tags: booking, calendar, sharing, commoning, open-source
 Requires at least: 5.9
 Tested up to: 7.2
-Stable Tag: 2.11.4
+Stable Tag: 2.11.5
 Requires PHP: 8.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -80,6 +80,16 @@ CommonsBooking was developed for the ["Commons Cargobike" movement](http://commo
 4. User bookings list
 
 ## Changelog
+
+### 2.11.5 (23.12.2026)
+ENHANCED: Option to exclude item from API will now only appear when API is enabled
+ENHANCED: Bumped GBFS API from 3.1-RC3 to 3.1
+FIXED: Fatal error during booking race condition
+FIXED: Pickup / return times wrong after admin edit of booking @thx craisp
+FIXED: Timeframes assigned to multiple items / locations will now properly show that in the backend view
+FIXED: Date picker did not work for d/m/Y dates and french locale (@thx mihaige0)
+FIXED: "No locations found" message would not disappeare from map
+FIXED: Invalid cb-location parameter on item pages would cause fatal error
 
 ### 2.11.4 (01.12.2026)
 SECURITY FIX: AJAX actions only meant for admins were available to all logged in users
