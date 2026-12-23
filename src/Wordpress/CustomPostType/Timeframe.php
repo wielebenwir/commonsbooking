@@ -41,6 +41,7 @@ class Timeframe extends CustomPostType {
 
 	/**
 	 * "Official Holidays" timeframe type id.
+	 * AFAIK unused, official holidays go by HOLIDAYS_ID /w manual dates.
 	 */
 	const OFF_HOLIDAYS_ID = 4;
 
