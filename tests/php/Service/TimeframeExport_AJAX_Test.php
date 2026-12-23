@@ -119,6 +119,47 @@ class TimeframeExport_AJAX_Test extends CustomPostType_AJAX_Test {
 		$this->assertEquals( $this->userFieldValue, $exportedBooking->{'user: ' . $this->userFieldKey} );
 	}
 
+	/**
+	 * Regression test: with the d/m/Y date format, 13/07/2021 was rejected as "Invalid end date".
+	 */
+	public function testAjaxExport_dayFirstDateFormat() {
+		add_filter( 'locale', fn() => 'fr_FR' );
+		update_option( 'date_format', 'd/m/Y' );
+		$inRange = $this->createBooking( strtotime( '2021-07-05' ), strtotime( '2021-07-06' ) );
+		$this->createBooking( strtotime( '2021-09-01' ), strtotime( '2021-09-02' ) );
+		$_POST['data']['settings']['exportStartDate'] = '01/07/2021';
+		$_POST['data']['settings']['exportEndDate']   = '13/07/2021';
+
+		$response = $this->runHook();
+
+		$this->assertTrue( $response->success, $response->message ?? '' );
+		$this->assertEquals( [ $inRange ], array_column( TimeframeExportTest::csvStringToStdObjects( $response->csv ), 'ID' ) );
+	}
+
+	/**
+	 * Only the first request has the dates in the datepicker format, the next pages get them as Y-m-d.
+	 */
+	public function testAjaxExport_PaginatedDayFirstDateFormat() {
+		update_option( 'date_format', 'd/m/Y' );
+		$inRange = [];
+		for ( $i = 0; $i <= TimeframeExport::ITERATION_COUNTS; $i++ ) {
+			$inRange[] = $this->createBooking( strtotime( '2021-07-05' ), strtotime( '2021-07-06' ) );
+		}
+		$this->createBooking( strtotime( '2021-09-01' ), strtotime( '2021-09-02' ) );
+		$_POST['data']['settings']['exportStartDate'] = '01/07/2021';
+		$_POST['data']['settings']['exportEndDate']   = '13/07/2021';
+
+		$firstPageResponse = $this->runHook();
+		$this->assertFalse( $firstPageResponse->error, $firstPageResponse->message ?? '' );
+		$this->assertSame( '2021-07-01', $firstPageResponse->settings->exportStartDate );
+		$this->assertSame( '2021-07-13', $firstPageResponse->settings->exportEndDate );
+
+		$_POST['data']      = json_decode( json_encode( $firstPageResponse ), true );
+		$secondPageResponse = $this->runHook();
+		$this->assertTrue( $secondPageResponse->success, $secondPageResponse->message ?? '' );
+		$this->assertEqualsCanonicalizing( $inRange, array_column( TimeframeExportTest::csvStringToStdObjects( $secondPageResponse->csv ), 'ID' ) );
+	}
+
 	public function set_up() {
 		parent::set_up();
 		update_post_meta( $this->itemID, $this->itemFieldKey, $this->itemFieldValue );

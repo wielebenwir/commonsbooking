@@ -92,6 +92,29 @@ class TimeframeExportTest extends CustomPostTypeTest {
 		$this->assertNotNull( $firstLine );
 	}
 
+	/**
+	 * The cron export passes its dates as d.m.Y, whatever the WordPress date format is.
+	 */
+	public function testCronExportWithDayFirstDateFormat() {
+		$this->createBooking( $this->locationId, $this->itemId, strtotime( '2021-07-20' ), strtotime( '2021-07-21' ) ); // after the time range
+		Settings::updateOption( 'commonsbooking_options_export', 'export-timerange', 14 );
+		Settings::updateOption( 'commonsbooking_options_export', 'export-type', 'all' );
+		$oldDateFormat = get_option( 'date_format' );
+		update_option( 'date_format', 'd/m/Y' );
+		ClockMock::freeze( new \DateTime( self::CURRENT_DATE ) );
+
+		try {
+			TimeframeExport::cronExport( $this->directoryUnderTest );
+		} finally {
+			ClockMock::reset();
+			update_option( 'date_format', $oldDateFormat );
+		}
+
+		$this->fileUnderTest = $this->directoryUnderTest . scandir( $this->directoryUnderTest )[2];
+		$bookings            = static::csvStringToStdObjects( file_get_contents( $this->fileUnderTest ) );
+		$this->assertEquals( [ $this->booking->ID ], array_column( $bookings, 'ID' ) );
+	}
+
 	public function testGetExportData() {
 		ClockMock::freeze( new \DateTime( self::CURRENT_DATE ) );
 		$timeframeOneItemAndLocation = $this->createBookableTimeFrameIncludingCurrentDay();

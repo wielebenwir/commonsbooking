@@ -22,7 +22,7 @@ class Item extends View {
 			global $post;
 		}
 		$item     = $post;
-		$location = get_query_var( 'cb-location' ) ?: false;
+		$location = filter_var( get_query_var( 'cb-location' ), FILTER_VALIDATE_INT );
 		$customId = md5( $item->ID . $location );
 
 		$cacheItem = Plugin::getCacheItem( $customId );

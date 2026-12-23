@@ -49,7 +49,8 @@ class Booking extends Timeframe {
 		add_action( 'cmb2_admin_init', array( $this, 'registerMetabox' ) );
 
 		// we need to add some additional fields and modify the autor if admin booking is made
-		add_action( 'save_post_' . self::$postType, array( $this, 'savePost' ), 10 );
+		// priority 11: run after CMB2 saved the metabox fields (save_post, 10), otherwise CMB2 overwrites our changes (#2419)
+		add_action( 'save_post', array( $this, 'savePost' ), 11, 2 );
 
 		// Set Tepmlates
 		add_filter( 'the_content', array( $this, 'getTemplate' ) );
@@ -99,7 +100,10 @@ class Booking extends Timeframe {
 	public function savePost( $post_id, $post = null, $update = null ): void {
 		global $pagenow;
 
-		$post            = $post ?? get_post( $post_id );
+		$post = $post ?? get_post( $post_id );
+		if ( $post->post_type !== self::$postType ) {
+			return;
+		}
 		$is_trash_action = str_contains( $_REQUEST['action'] ?? '', 'trash' );
 
 		// we check if it's a new created post - TODO: This is not the case
@@ -127,7 +131,6 @@ class Booking extends Timeframe {
 					'start-time'       => $start_time,
 					'end-time'         => $end_time,
 					'type'             => Timeframe::BOOKING_ID,
-					'grid'             => '',
 					'full-day'         => $full_day,
 				],
 			);
@@ -140,10 +143,13 @@ class Booking extends Timeframe {
 			$postarr['ID'] = $post_id;
 
 			// unhook this function so it doesn't loop infinitely
-			remove_action( 'save_post_' . self::$postType, array( $this, 'savePost' ) );
+			remove_action( 'save_post', array( $this, 'savePost' ), 11 );
 
 			// update this post
 			wp_update_post( $postarr, true, true );
+
+			\CommonsBooking\Service\Booking::alignRepetitionEndToMinuteEnd( $post_id );
+			\CommonsBooking\Service\Booking::assignTimeframeDerivedMeta( $post_id );
 
 			// run validation only on new posts (the submit button is only available on new posts)
 			if ( array_key_exists( self::SUBMIT_BUTTON_ID, $_REQUEST ) ) {
@@ -174,7 +180,7 @@ class Booking extends Timeframe {
 			}
 
 			// readd the hook
-			add_action( 'save_post_' . self::$postType, array( $this, 'savePost' ) );
+			add_action( 'save_post', array( $this, 'savePost' ), 11, 2 );
 
 			// if we just created a new confirmed booking we trigger the confirmation mail
 			if ( $post_status == 'confirmed' ) {
@@ -540,15 +546,7 @@ class Booking extends Timeframe {
 	 * @return array<array<string, mixed>>
 	 */
 	protected function getCustomFields(): array {
-		// We need static types, because german month names dont't work for datepicker
-		$dateFormat = 'd/m/Y';
-		if ( str_starts_with( get_locale(), 'de_' ) ) {
-			$dateFormat = 'd.m.Y';
-		}
-
-		if ( str_starts_with( get_locale(), 'en_' ) ) {
-			$dateFormat = 'm/d/Y';
-		}
+		$dateFormat = \CommonsBooking\Helper\Helper::getDatepickerDateFormat();
 
 		$booking_user = get_user_by( 'ID', get_current_user_id() );
 
@@ -592,11 +590,12 @@ class Booking extends Timeframe {
 			),
 			array(
 				'name'        => esc_html__( 'Start date', 'commonsbooking' ),
-				'desc'        => '<br>' . esc_html__( 'Set the start date. You must set the time to 00:00 if you want to book the full day ', 'commonsbooking' ),
+				'desc'        => '<br>' . esc_html__( 'Set the start date and time of your booking. To book the entire day, set the start time to 00:00.', 'commonsbooking' ),
 				'id'          => \CommonsBooking\Model\Timeframe::REPETITION_START,
 				'type'        => 'text_datetime_timestamp',
 				'time_format' => get_option( 'time_format' ),
 				'date_format' => $dateFormat,
+				'sanitization_cb' => array( \CommonsBooking\Helper\Helper::class, 'sanitizeDatetimeTimestamp' ),
 				'default'     => '00:00',
 				'attributes'  => array(
 					'data-timepicker' => wp_json_encode(
@@ -609,11 +608,12 @@ class Booking extends Timeframe {
 			),
 			array(
 				'name'        => esc_html__( 'End date', 'commonsbooking' ),
-				'desc'        => '<br>' . esc_html__( 'Set the end date. You must set time to 23:59 if you want to book the full day', 'commonsbooking' ),
+				'desc'        => '<br>' . esc_html__( 'Set the end date and time of your booking. End times must be set one minute before the next full hour. For example, if you want your return slot to run from 7:00 pm (19:00) to 8:00 pm (20:00), enter 7:59 pm (19:59) as the end time. To book the entire day, set the end time to 11:59 pm (23:59).', 'commonsbooking' ),
 				'id'          => \CommonsBooking\Model\Timeframe::REPETITION_END,
 				'type'        => 'text_datetime_timestamp',
 				'time_format' => get_option( 'time_format' ),
 				'date_format' => $dateFormat,
+				'sanitization_cb' => array( \CommonsBooking\Helper\Helper::class, 'sanitizeDatetimeTimestamp' ),
 				'default'     => '23:59',
 				'attributes'  => array(
 					'data-timepicker' => wp_json_encode(
