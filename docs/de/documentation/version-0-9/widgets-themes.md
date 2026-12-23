@@ -1,13 +1,15 @@
 #  Widgets & Themes (Version 0.9.x)
-
+:::warning Nicht mehr unterstützt
+Seit (Januar 2027) wird dieser Teil der Dokumentation nicht mehr unterstützt. Siehe [Migration von CB1](../setup/migration-from-cb1.md).
+:::
 #  **Widgets**
 
 Allgemeine Informationen zur Nutzung von Widgets: [http://www.win-win-webseite.com/portfolio/widgets-teil1/ ](http://www.win-win-webseite.com/portfolio/widgets-teil1)
 
 Es stehen 2 Widgets zur Verfügung:
 
-  * Benutzer Widget – ab Version 0.9 
-  * Artikel-Kategorien Widget – ab Version 0.9 
+  * Benutzer Widget – ab Version 0.9
+  * Artikel-Kategorien Widget – ab Version 0.9
 
 ##  **Commons Booking User Widget**
 
@@ -27,7 +29,7 @@ orientiert.
 
 ##  **Themen auswählen**
 
-  * Einstellungen -> Commons Booking -> Seiten -> Themes 
+  * Einstellungen -> Commons Booking -> Seiten -> Themes
 
 ##  **Themen erstellen**
 
@@ -35,10 +37,10 @@ Themes liegen im Ordner: **commons-booking/public/assets/css/themes** .
 
 Um ein neues Theme zu erstellen:
 
-  * Ordner “standard” duplizieren 
-  * Ordner und Datei umbenennen (müssen gleich heissen!) 
-  * Theme in den Einstellungen auswählen 
-  * Per CSS-Editor bearbeiten 
+  * Ordner “standard” duplizieren
+  * Ordner und Datei umbenennen (müssen gleich heissen!)
+  * Theme in den Einstellungen auswählen
+  * Per CSS-Editor bearbeiten
 
 ##  **Themen einreichen**
 
