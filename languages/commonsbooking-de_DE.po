@@ -1,17 +1,17 @@
 msgid ""
 msgstr ""
-"Content-Transfer-Encoding: 8bit\n"
-"Content-Type: text/plain; charset=UTF-8\n"
-"Language: de_DE\n"
-"Language-Team: English <kde-i18n-doc@kde.org>\n"
-"Last-Translator: Christian Wenzel <christian@wielebenwir.de>\n"
-"MIME-Version: 1.0\n"
-"PO-Revision-Date: 2026-12-22T23:41:57+00:00\n"
-"POT-Creation-Date: 2023-09-15T04:04:14+02:00\n"
-"Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/commonsbooking\n"
-"X-Generator: Poedit 3.9\n"
+"POT-Creation-Date: 2023-09-15T04:04:14+02:00\n"
+"PO-Revision-Date: 2026-12-23 13:58+0100\n"
+"Last-Translator: Christian Wenzel <christian@wielebenwir.de>\n"
+"Language-Team: English <kde-i18n-doc@kde.org>\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
 
 #. Plugin Name of the plugin
 #: commonsbooking.php:4
@@ -42,8 +42,7 @@ msgstr "https://wielebenwir.de/"
 msgid "Welcome"
 msgstr "Willkommen"
 
-#: includes/OptionsArray.php:36
-#: templates/dashboard-index.php:8
+#: includes/OptionsArray.php:36 templates/dashboard-index.php:8
 msgid "Welcome to CommonsBooking"
 msgstr "Willkommen bei CommonsBooking"
 
@@ -115,8 +114,7 @@ msgstr "Buchungsseite"
 msgid "The page where you included the [cb_bookings] shortcode. This is used in the Users Widget"
 msgstr "Die Seite, auf der Du den [cb_bookings]-Kurzcode eingefügt hast. Dies wird im Benutzer*in Widget verwendet"
 
-#: includes/OptionsArray.php:143
-#: includes/OptionsArray.php:157
+#: includes/OptionsArray.php:143 includes/OptionsArray.php:157
 msgid "Booking comment"
 msgstr "Buchungskommentar"
 
@@ -156,8 +154,7 @@ msgstr "Globale Standorteinstellungen"
 msgid "These settings are used for all locations. You can overwrite these settings for each location in the location settings."
 msgstr "Diese Einstellungen werden für alle Standorte verwendet. Die Einstellungen können Sie für jeden Standort individuell in den Standorteinstellungen überschreiben werden."
 
-#: includes/OptionsArray.php:180
-#: includes/OptionsArray.php:184
+#: includes/OptionsArray.php:180 includes/OptionsArray.php:184
 #: includes/OptionsArray.php:200
 msgid "Booking codes"
 msgstr "Buchungscodes"
@@ -245,23 +242,19 @@ msgstr "Vorlagen"
 msgid "Email templates"
 msgstr "E-Mail Vorlagen"
 
-#: includes/OptionsArray.php:276
-#: includes/OptionsArray.php:652
+#: includes/OptionsArray.php:276 includes/OptionsArray.php:652
 msgid "Mail-Header from E-Mail"
 msgstr "Absender E-Mail Mail-Adresse"
 
-#: includes/OptionsArray.php:277
-#: includes/OptionsArray.php:653
+#: includes/OptionsArray.php:277 includes/OptionsArray.php:653
 msgid "E-Mail that will be shown as sender in generated emails"
 msgstr "E-Mail, die als Absender in automatisch versendeten E-Mails angezeigt wird"
 
-#: includes/OptionsArray.php:283
-#: includes/OptionsArray.php:659
+#: includes/OptionsArray.php:283 includes/OptionsArray.php:659
 msgid "Mail-Header from Name"
 msgstr "Absender E-Mail Name"
 
-#: includes/OptionsArray.php:284
-#: includes/OptionsArray.php:660
+#: includes/OptionsArray.php:284 includes/OptionsArray.php:660
 msgid "Name that will be shown as sender in generated emails"
 msgstr "Name, der als Absender in automatisch versendeten E-Mails angezeigt wird"
 
@@ -899,29 +892,22 @@ msgstr "Buchungserinnerung"
 msgid "You can set here whether users should receive a reminder email before the start of a booking.<br>%1$sMore Information in the documentation%2$s"
 msgstr "Hier kannst du einstellen, ob Nutzende vor Beginn einer Buchung eine Erinnerungs-E-Mail erhalten sollen.<br>%1$sWeitere Informationen in der Dokumentation%2$s"
 
-#: includes/OptionsArray.php:904
-#: includes/OptionsArray.php:1015
-#: includes/OptionsArray.php:1063
-#: includes/OptionsArray.php:1150
+#: includes/OptionsArray.php:904 includes/OptionsArray.php:1015
+#: includes/OptionsArray.php:1063 includes/OptionsArray.php:1150
 msgid "Activate"
 msgstr "Aktivieren"
 
-#: includes/OptionsArray.php:910
-#: includes/OptionsArray.php:1021
-#: includes/OptionsArray.php:1070
-#: includes/OptionsArray.php:1157
+#: includes/OptionsArray.php:910 includes/OptionsArray.php:1021
+#: includes/OptionsArray.php:1070 includes/OptionsArray.php:1157
 msgid "E-mail subject"
 msgstr "E-Mail Betreff"
 
-#: includes/OptionsArray.php:913
-#: includes/OptionsArray.php:1073
+#: includes/OptionsArray.php:913 includes/OptionsArray.php:1073
 msgid "Upcoming booking of {{item:post_title}} {{booking:formattedBookingDate}}"
 msgstr "Bevorstehende Buchung von {{item:post_title}} {{booking:formattedBookingDate}}"
 
-#: includes/OptionsArray.php:916
-#: includes/OptionsArray.php:1027
-#: includes/OptionsArray.php:1076
-#: includes/OptionsArray.php:1163
+#: includes/OptionsArray.php:916 includes/OptionsArray.php:1027
+#: includes/OptionsArray.php:1076 includes/OptionsArray.php:1163
 msgid "email body"
 msgstr "E-Mail-Text"
 
@@ -956,14 +942,12 @@ msgstr "Sende eine Erinnerung x Tage vor Buchungsbeginn"
 msgid "This reminder email will be sent to users x days before the start of the booking. If the booking is made less days before the specified days, no reminder email will be sent"
 msgstr "Diese Erinnerungs-E-Mail wird x Tage vor Beginn der Buchung an Benutzende gesendet. Wenn die Buchung in weniger als den angegebenen Tagen erfolgt, wird keine Erinnerungs-E-Mail gesendet"
 
-#: includes/OptionsArray.php:957
-#: includes/OptionsArray.php:1093
+#: includes/OptionsArray.php:957 includes/OptionsArray.php:1093
 #: includes/OptionsArray.php:1181
 msgid "Time"
 msgstr "Uhrzeit"
 
-#: includes/OptionsArray.php:960
-#: includes/OptionsArray.php:1096
+#: includes/OptionsArray.php:960 includes/OptionsArray.php:1096
 #: includes/OptionsArray.php:1184
 msgid "Define when the reminder should be sent. The actual sending may differ from the defined value by a few hours, depending on how your WordPress is configured."
 msgstr "Lege fest, wann die Erinnerung gesendet werden soll. Der tatsächliche Versand kann um einige Stunden vom definierten Wert abweichen, je nachdem, wie dein WordPress konfiguriert ist."
@@ -1006,8 +990,7 @@ msgstr "Erinnerung für Standorte vor Buchungsbeginn"
 msgid "You can set here whether locations should receive a reminder email before the start of a booking.<br>%1$sMore Information in the documentation%2$s"
 msgstr "Hier kannst du einstellen, ob Standorte vor Beginn einer Buchung eine Erinnerungsmail erhalten sollen.<br>%1$sWeitere Informationen in der Dokumentation%2$s"
 
-#: includes/OptionsArray.php:1066
-#: includes/OptionsArray.php:1153
+#: includes/OptionsArray.php:1066 includes/OptionsArray.php:1153
 msgid "The reminders need to be enabled for all locations individually. This is only the main on/off switch."
 msgstr "Die Erinnerungsfunktion muss für alle Standorte einzeln aktiviert werden. Dies ist nur der Hauptschalter zum Ein- und Ausschalten."
 
@@ -1027,8 +1010,7 @@ msgstr ""
 "\n"
 "{{booking:getEmailSignature}}"
 
-#: includes/OptionsArray.php:1113
-#: includes/OptionsArray.php:1202
+#: includes/OptionsArray.php:1113 includes/OptionsArray.php:1202
 msgid "Bookings of"
 msgstr "Buchungen von"
 
@@ -1036,13 +1018,11 @@ msgstr "Buchungen von"
 msgid "Define for which booking start day the notifications should be sent"
 msgstr "Definiert an welchem Tag nach vor Buchungsbeginn die Benachrichtigungen gesendet werden sollen"
 
-#: includes/OptionsArray.php:1125
-#: includes/OptionsArray.php:1214
+#: includes/OptionsArray.php:1125 includes/OptionsArray.php:1214
 msgid "current day"
 msgstr "Gleicher Tag"
 
-#: includes/OptionsArray.php:1126
-#: includes/OptionsArray.php:1215
+#: includes/OptionsArray.php:1126 includes/OptionsArray.php:1215
 msgid "next day"
 msgstr "Nächstem Tag"
 
@@ -1106,8 +1086,7 @@ msgstr "Migriere von Commons Booking Version 0.X"
 msgid "Migrate data from CommonsBooking Version 0.X. <br>The migration includes: locations, items, timeframes and bookings. <br><span style=\"color:red\">If you have clicked \"Migrate\" before, starting the migration again will overwrite any changes you made to  locations, items, timeframes and bookings</span>.<br>Please read the documentation %1$sHow to migrate from version 0.9.x to 2.x.x %2$s before you start migration."
 msgstr "Migriere Daten aus CommonsBooking Version 0.X. <br>Die Migration umfasst: Standorte, Artikel, Zeitrahmen und Buchungen. <br><span style=\\\"color:red\\\">Wenn du bereits zuvor \\\"Migrieren\\\" geklickt hast, startet die Migration erneut und wird alle Änderungen an Standorten, Artikeln, Zeitrahmen oder Buchungen, die du in der Zwischenzeit gemacht hast, überschreiben.</span><br>Bitte lies die Dokumentation auf %1$sMigration von Version 0.9.x auf 2.x.x. %2$s bevor du mit der Migration beginnst."
 
-#: includes/OptionsArray.php:1257
-#: src/View/Migration.php:77
+#: includes/OptionsArray.php:1257 src/View/Migration.php:77
 msgid "Start Migration"
 msgstr "Migration starten"
 
@@ -1135,14 +1114,12 @@ msgstr "Buchungen auf neue Version migrieren"
 msgid "Migrate bookings to new format so that they are listed at bookings menu item. <br><strong>This function is only for special cases during migration. Please use it only in case of problems with migration.</strong>"
 msgstr "Migriere Buchungen in ein neues Format, sodass diese unter dem Menüpunkt Buchungen aufgelistet werden. <br><strong>Diese Funktion gilt nur für Sonderfälle während der Migration. Bitte nur bei Problemen währen der Migration verwenden. </strong>"
 
-#: includes/OptionsArray.php:1292
-#: src/View/MassOperations.php:109
+#: includes/OptionsArray.php:1292 src/View/MassOperations.php:109
 #: src/View/Migration.php:112
 msgid "Migrate bookings"
 msgstr "Buchungen migrieren"
 
-#: includes/OptionsArray.php:1305
-#: includes/OptionsArray.php:1365
+#: includes/OptionsArray.php:1305 includes/OptionsArray.php:1365
 msgid "Export"
 msgstr "Export"
 
@@ -1150,8 +1127,7 @@ msgstr "Export"
 msgid "Download timeframes export"
 msgstr "Zeitrahmen-Export herunterladen"
 
-#: includes/OptionsArray.php:1313
-#: src/Wordpress/CustomPostType/Map.php:567
+#: includes/OptionsArray.php:1313 src/Wordpress/CustomPostType/Map.php:567
 #: src/Wordpress/CustomPostType/Restriction.php:47
 #: src/Wordpress/CustomPostType/Restriction.php:397
 #: src/Wordpress/CustomPostType/Timeframe.php:99
@@ -1168,8 +1144,7 @@ msgid "Location-Fields"
 msgstr "Standort-Felder"
 
 #. translators: %s formatted meta field as an var_dump-like assoc array string
-#: includes/OptionsArray.php:1323
-#: includes/OptionsArray.php:1333
+#: includes/OptionsArray.php:1323 includes/OptionsArray.php:1333
 #, php-format
 msgid "Just add field names, no matter if its a post- or a meta-field. Comma separated list. Beside the standard post fields and standard postmeta-fields, the following custom meta fields are available. Copy only the values in [] in the field without the brackets. %s"
 msgstr "Fügen weitere Feldnamen hinzu, egal ob es sich um ein Post- oder ein Metafelder handelt. Kommagetrennte Liste. Neben den Standard-Postfeldern und Standard-Postmeta-Feldern stehen die folgenden benutzerdefinierten Metafelder zur Verfügung. Kopieren nur die Werte in [] in das Feld ohne die Klammern. %s"
@@ -1206,8 +1181,7 @@ msgstr "Als Cronjob anlegen"
 msgid "Export interval"
 msgstr "Exportintervall"
 
-#: includes/OptionsArray.php:1386
-#: includes/OptionsArray.php:1387
+#: includes/OptionsArray.php:1386 includes/OptionsArray.php:1387
 msgid "minutes"
 msgstr "Minuten"
 
@@ -1231,8 +1205,7 @@ msgstr "Dateipfad"
 msgid "Absolute path on your webserver (including trailing slash) where export file will be saved to."
 msgstr "Absoluter Pfad auf deinem Webserver (einschließlich abschließender Schrägstrich), in dem die Exportdatei gespeichert wird."
 
-#: includes/OptionsArray.php:1415
-#: includes/OptionsArray.php:1478
+#: includes/OptionsArray.php:1415 includes/OptionsArray.php:1478
 msgid "API"
 msgstr "Schnittstelle"
 
@@ -1243,7 +1216,7 @@ msgstr "Konfigurieren des API-Zugriffs"
 #: includes/OptionsArray.php:1422
 #, php-format
 msgid "If not stated otherwise, this refers to the Commons API. See %1$sCommons API documentation here%2$s."
-msgstr ""
+msgstr "Falls nicht anders angegeben beziehen sich diese Einstellungen auf die Commons API. %1$sZur Dokumentation der Commons API%2$s."
 
 #: includes/OptionsArray.php:1428
 msgid "Activate API"
@@ -1253,7 +1226,7 @@ msgstr "API aktivieren"
 #: includes/OptionsArray.php:1432
 #, php-format
 msgid "If selected, the API is enabled. This option also enables the GBFS API of the plugin, see %1$sGBFS documentation here%2$s."
-msgstr ""
+msgstr "Wenn diese Option ausgewählt ist, ist die API aktiviert. Diese Option aktiviert auch die GBFS API des Plugins, mehr dazu in der %1$sGBFS Dokumentation%2$s."
 
 #: includes/OptionsArray.php:1441
 msgid "Enable API Access without API-Key"
@@ -1401,8 +1374,7 @@ msgstr "Erweiterte Cachingoptionen"
 msgid "Allows you to change options regarding the caching system"
 msgstr "Erlaubt die Anpassung der Optionen für das Caching-System"
 
-#: includes/OptionsArray.php:1606
-#: src/Service/Cache.php:495
+#: includes/OptionsArray.php:1606 src/Service/Cache.php:495
 msgid "Clear Cache"
 msgstr "Cache leeren"
 
@@ -1470,8 +1442,7 @@ msgstr "Telefonnummer"
 msgid "Please enter your phone number"
 msgstr "Bitte gib Deine Telefonnummer ein"
 
-#: src/CB/CB1UserFields.php:93
-#: src/CB/CB1UserFields.php:304
+#: src/CB/CB1UserFields.php:93 src/CB/CB1UserFields.php:304
 #: src/Wordpress/CustomPostType/Location.php:247
 #: templates/booking-single.php:77
 msgid "Address"
@@ -1522,8 +1493,7 @@ msgstr "Buchung wurde als Entwurf gespeichert."
 msgid "Timeframe is saved as draft."
 msgstr "Zeitrahmen wurde als Entwurf gespeichert."
 
-#: src/Map/BaseShortcode.php:27
-#: src/Map/BaseShortcode.php:33
+#: src/Map/BaseShortcode.php:27 src/Map/BaseShortcode.php:33
 msgid "no valid map id provided"
 msgstr "keine gültige Karten-ID angegeben"
 
@@ -1559,23 +1529,19 @@ msgstr "Tag(e)"
 msgid "Sorry, no locations found."
 msgstr "Leider wurden keine Standorte gefunden."
 
-#: src/Map/MapShortcode.php:76
-#: src/Wordpress/CustomPostType/Map.php:543
+#: src/Map/MapShortcode.php:76 src/Wordpress/CustomPostType/Map.php:543
 msgid "filter"
 msgstr "Filter"
 
-#: src/Map/MapShortcode.php:77
-#: src/Wordpress/CustomPostType/Map.php:525
+#: src/Map/MapShortcode.php:77 src/Wordpress/CustomPostType/Map.php:525
 msgid "availability"
 msgstr "Verfügbarkeit"
 
-#: src/Map/MapShortcode.php:78
-#: src/Wordpress/CustomPostType/Map.php:534
+#: src/Map/MapShortcode.php:78 src/Wordpress/CustomPostType/Map.php:534
 msgid "categories"
 msgstr "Kategorien"
 
-#: src/Map/MapShortcode.php:79
-#: src/Wordpress/CustomPostType/Map.php:486
+#: src/Map/MapShortcode.php:79 src/Wordpress/CustomPostType/Map.php:486
 msgid "distance"
 msgstr "Entfernung"
 
@@ -1595,8 +1561,7 @@ msgstr "Der Dienst ist derzeit nicht verfügbar. Versuche  später erneut."
 msgid "comming soon"
 msgstr "Bald verfügbar"
 
-#: src/Messages/BookingCodesMessage.php:58
-#: src/View/BookingCodes.php:184
+#: src/Messages/BookingCodesMessage.php:58 src/View/BookingCodes.php:184
 #: src/View/BookingCodes.php:295
 msgid "Unable to send Emails. No location email(s) configured, check location"
 msgstr "Emails können nicht gesendet werden. Keine Standort-E-Mail(s) konfiguriert, bitte Standort prüfen"
@@ -1622,16 +1587,14 @@ msgid "Your booking code is: %s"
 msgstr "Dein Buchungscode lautet: %s"
 
 #. translators: %s = date in WordPress defined format
-#: src/Model/Booking.php:445
-#: src/Model/Timeframe.php:348
+#: src/Model/Booking.php:445 src/Model/Timeframe.php:348
 #, php-format
 msgid "on %s"
 msgstr "am %s"
 
 #. translators: %1 = startdate, %2 = enddate in WordPress defined format
 #. translators: %1$s = startdate, second %2$s = enddate in WordPress defined format
-#: src/Model/Booking.php:448
-#: src/Model/Timeframe.php:353
+#: src/Model/Booking.php:448 src/Model/Timeframe.php:353
 #, php-format
 msgid "from %1$s until %2$s"
 msgstr "von %1$s bis %2$s"
@@ -1654,8 +1617,7 @@ msgstr "Die Buchung wurde storniert"
 msgid "Item not found"
 msgstr "Artikel nicht gefunden"
 
-#: src/Model/Booking.php:629
-#: src/Wordpress/CustomPostType/Location.php:157
+#: src/Model/Booking.php:629 src/Wordpress/CustomPostType/Location.php:157
 msgid "Location not found"
 msgstr "Standort nicht gefunden"
 
@@ -1693,12 +1655,9 @@ msgstr "Unbestätigt"
 msgid "Cancelled"
 msgstr "Storniert"
 
-#: src/Model/Booking.php:1036
-#: src/Service/TimeframeExport.php:581
-#: src/Service/TimeframeExport.php:591
-#: src/Service/TimeframeExport.php:597
-#: src/Service/TimeframeExport.php:609
-#: src/Service/TimeframeExport.php:622
+#: src/Model/Booking.php:1036 src/Service/TimeframeExport.php:581
+#: src/Service/TimeframeExport.php:591 src/Service/TimeframeExport.php:597
+#: src/Service/TimeframeExport.php:609 src/Service/TimeframeExport.php:622
 msgid "Unknown"
 msgstr "Unbekannt"
 
@@ -1706,8 +1665,7 @@ msgstr "Unbekannt"
 msgid "Please contact the contact persons at the location directly if you have any questions regarding collection or return:"
 msgstr "Bitte kontaktiere die Kontaktpersonen vor Ort direkt, wenn du Fragen zur Abholung oder Rückgabe hast:"
 
-#: src/Model/Restriction.php:255
-#: src/Model/Restriction.php:292
+#: src/Model/Restriction.php:255 src/Model/Restriction.php:292
 msgid "Not set"
 msgstr "Nicht gesetzt"
 
@@ -1791,28 +1749,23 @@ msgstr "Mehrere buchbare Zeiträume überschneiden sich in den definierten Woche
 msgid "Overlapping bookable timeframes are not allowed to have the same dates."
 msgstr "Mehrere buchbare Zeiträume überschneiden sich in dem definierten Datumsbereich."
 
-#: src/Model/Timeframe.php:917
-#: src/Model/Timeframe.php:924
+#: src/Model/Timeframe.php:917 src/Model/Timeframe.php:924
 msgid "The other timeframe is overlapping with your weekly configuration."
 msgstr "Der andere Zeitrahmen überschneidet sich mit einer wöchentlichen Konfiguration."
 
-#: src/Plugin.php:403
-#: src/Plugin.php:404
+#: src/Plugin.php:403 src/Plugin.php:404
 msgid "Item Categories"
 msgstr "Artikel-Kategorien"
 
-#: src/Plugin.php:413
-#: src/Plugin.php:414
+#: src/Plugin.php:413 src/Plugin.php:414
 msgid "Location Categories"
 msgstr "Standort-Kategorien"
 
-#: src/Plugin.php:423
-#: src/Plugin.php:424
+#: src/Plugin.php:423 src/Plugin.php:424
 msgid "Mass Operations"
 msgstr "Massenverarbeitung"
 
-#: src/Repository/Booking.php:210
-#: src/Service/Booking.php:210
+#: src/Repository/Booking.php:210 src/Service/Booking.php:210
 #: src/Service/Booking.php:255
 msgid "There is already a booking in this time-range. This notice may also appear if there is an unconfirmed booking in the requested period. Unconfirmed bookings are deleted after about 10 minutes. Please try again in a few minutes."
 msgstr "Es gibt bereits eine Buchung in diesem Zeitraum. Dieser Hinweis kann auch erscheinen, wenn es eine unbestätigte Buchung in dem gewünschten Zeitraum gibt. Unbestätigte Buchungen werden nach etwa 10 Minuten gelöscht. Bitte versuche es in ein paar Minuten erneut."
@@ -1851,10 +1804,9 @@ msgstr "Deine Reservierung ist abgelaufen, bitte versuche erneut zu buchen"
 
 #: src/Service/Booking.php:195
 msgid "This item is currently being booked. Please try again in a few seconds."
-msgstr ""
+msgstr "Dieser Artikel wird gerade gebucht. Bitte versuche es in ein paar Sekunden erneut."
 
-#: src/Service/Booking.php:223
-#: src/Service/Booking.php:277
+#: src/Service/Booking.php:223 src/Service/Booking.php:277
 msgid "Invalid booking request. Please try again."
 msgstr "Ungültige Buchungsanfrage. Bitte erneut versuchen."
 
@@ -1864,10 +1816,9 @@ msgstr "Buchung storniert."
 
 #: src/Service/Booking.php:263
 msgid "status changed by admin user via frontend. New status: "
-msgstr ""
+msgstr "Status geändert von Admin via frontend. Neuer Status:"
 
-#: src/Service/Booking.php:270
-#: src/Wordpress/CustomPostType/Booking.php:343
+#: src/Service/Booking.php:270 src/Wordpress/CustomPostType/Booking.php:343
 #: src/Wordpress/CustomPostType/Booking.php:533
 #: src/Wordpress/CustomPostType/Timeframe.php:133
 msgid "Booking"
@@ -1905,16 +1856,13 @@ msgstr "Kettenbuchungen verhindern"
 msgid "Users can no longer work around the maximum booking limit by chaining two bookings directly after one another."
 msgstr "Nutzende können nicht mehr das maximale Buchungslimit umgehen indem sie zwei Buchungen direkt aneinanderhängen."
 
-#: src/Service/BookingRule.php:236
-#: src/Service/BookingRule.php:243
-#: src/Service/BookingRule.php:261
-#: src/Service/BookingRule.php:298
+#: src/Service/BookingRule.php:236 src/Service/BookingRule.php:243
+#: src/Service/BookingRule.php:261 src/Service/BookingRule.php:298
 #: src/Service/BookingRule.php:316
 msgid "You have reached your booking limit. Please leave some time in between bookings."
 msgstr "Du hast dein maximales Buchungslimit erreicht. Bitte lasse etwas Zeit zwischen deinen Buchungen."
 
-#: src/Service/BookingRule.php:241
-#: src/Service/BookingRule.php:247
+#: src/Service/BookingRule.php:241 src/Service/BookingRule.php:247
 msgid "Maximum booked days per week"
 msgstr "Maximal buchbare Tage pro Woche"
 
@@ -1926,13 +1874,11 @@ msgstr "Nutzende können nur eine begrenzte Anzahl an Tagen pro Woche buchen."
 msgid "Number of days each user is allowed to book per week"
 msgstr "Anzahl der Tage, die jeder Nutzende pro Woche buchen darf"
 
-#: src/Service/BookingRule.php:252
-#: src/Service/BookingRule.php:307
+#: src/Service/BookingRule.php:252 src/Service/BookingRule.php:307
 msgid "At what day of the week should the counter be reset?"
 msgstr "An welchem Wochentag soll der Zähler zurückgesetzt werden?"
 
-#: src/Service/BookingRule.php:259
-#: src/Service/BookingRule.php:265
+#: src/Service/BookingRule.php:259 src/Service/BookingRule.php:265
 msgid "Maximum booked days per month"
 msgstr "Maximal buchbare Tage pro Monat"
 
@@ -1944,8 +1890,7 @@ msgstr "Nutzende können nur eine begrenzte Anzahl an Tagen pro Monat buchen."
 msgid "Number of days each user is allowed to book per month"
 msgstr "Anzahl der Tage, die jeder Nutzende pro Monat buchen darf"
 
-#: src/Service/BookingRule.php:270
-#: src/Service/BookingRule.php:325
+#: src/Service/BookingRule.php:270 src/Service/BookingRule.php:325
 msgid "At what day of the month should the counter be reset?"
 msgstr "An welchem Tag im Monat soll der Zähler zurückgesetzt werden?"
 
@@ -1977,8 +1922,7 @@ msgstr "Über den Zeitraum von Y Tagen"
 msgid "The length of the period for which the booking is limited. This period always lies in the middle, so if you define 30 days, the 15 days before and after will count towards the maximum quota."
 msgstr "Die Länger der Periode in denen die Buchungen eingeschränkt werden. Die Periode liegt immer in der Mitte, wenn du also 30 Tage definierst werden 15 Tage davor und 15 Tage danach in die Buchungsperiode mit eingerechnet."
 
-#: src/Service/BookingRule.php:296
-#: src/Service/BookingRule.php:302
+#: src/Service/BookingRule.php:296 src/Service/BookingRule.php:302
 msgid "Maximum number of bookings per week"
 msgstr "Maximale Anzahl an Buchungen pro Woche"
 
@@ -1990,8 +1934,7 @@ msgstr "Nutzende dürfen nur so viele Buchungen pro Woche tätigen (die Länge d
 msgid "Number of bookings each user is allowed to make per week"
 msgstr "Anzahl der Buchungen die jeder Nutzende pro Woche tätigen darf"
 
-#: src/Service/BookingRule.php:314
-#: src/Service/BookingRule.php:320
+#: src/Service/BookingRule.php:314 src/Service/BookingRule.php:320
 msgid "Maximum number of bookings per month"
 msgstr "Maximale Anzahl an Buchungen pro Monat"
 
@@ -2129,8 +2072,7 @@ msgid "No bookings to move selected."
 msgstr "Keine Buchungen zum Umzug ausgewählt."
 
 #. translators: %s numeric post id
-#: src/Service/MassOperations.php:65
-#: src/Service/MassOperations.php:69
+#: src/Service/MassOperations.php:65 src/Service/MassOperations.php:69
 #, php-format
 msgid "New location not found for booking with ID %s"
 msgstr "Neuer Standort für Buchung mit ID %s konnte nicht gefunden werden"
@@ -2153,8 +2095,7 @@ msgstr "Ungültiges Enddatum"
 msgid "Start date must not be after the end date."
 msgstr "Das Startdatum darf nicht nach dem Enddatum liegen."
 
-#: src/Service/TimeframeExport.php:224
-#: src/View/TimeframeExport.php:39
+#: src/Service/TimeframeExport.php:224 src/View/TimeframeExport.php:39
 msgid "Export finished"
 msgstr "Export beendet"
 
@@ -2202,15 +2143,13 @@ msgstr ""
 "\t\t\t\t\tWenn du Templates geändert hast, sichere sie bitte und wende deine Änderungen nach dem Update erneut an. <br>\n"
 "\t\t\t\t\t<br><br>Bitte lies auch die <strong>%1$sUpdate Informationen%2$s </strong> und erstelle ein komplettes Backup deiner Seite vor dem Upgrade."
 
-#: src/View/Admin/Filter.php:58
-#: src/Wordpress/CustomPostType/Booking.php:592
+#: src/View/Admin/Filter.php:58 src/Wordpress/CustomPostType/Booking.php:592
 #: src/Wordpress/CustomPostType/Restriction.php:433
 #: src/Wordpress/CustomPostType/Timeframe.php:788
 msgid "Start date"
 msgstr "Startdatum"
 
-#: src/View/Admin/Filter.php:62
-#: src/Wordpress/CustomPostType/Booking.php:610
+#: src/View/Admin/Filter.php:62 src/Wordpress/CustomPostType/Booking.php:610
 #: src/Wordpress/CustomPostType/Restriction.php:444
 #: src/Wordpress/CustomPostType/Timeframe.php:812
 msgid "End date"
@@ -2228,21 +2167,18 @@ msgstr "Benutze diesen Link um die Buchungsdaten automatisch in deinem Kalender 
 msgid "iCalendar Link:"
 msgstr "iCalendar Link:"
 
-#: src/View/Booking.php:174
-#: src/View/Booking.php:176
+#: src/View/Booking.php:174 src/View/Booking.php:176
 msgid "Not available"
 msgstr "Nicht verfügbar"
 
-#: src/View/Booking.php:199
-#: src/View/MassOperations.php:38
+#: src/View/Booking.php:199 src/View/MassOperations.php:38
 #: src/Wordpress/CustomPostType/Booking.php:263
 #: src/Wordpress/CustomPostType/Timeframe.php:98
 #: templates/shortcode-bookings.php:74
 msgid "User"
 msgstr "Nutzende*r"
 
-#: src/View/Booking.php:203
-#: src/View/MassOperations.php:42
+#: src/View/Booking.php:203 src/View/MassOperations.php:42
 #: src/Wordpress/CustomPostType/Restriction.php:461
 #: src/Wordpress/Service/WPPrivacyPersonalDataExporter.php:93
 msgid "Status"
@@ -2252,25 +2188,20 @@ msgstr "Status"
 msgid "Code"
 msgstr "Code"
 
-#: src/View/Booking.php:591
-#: src/Wordpress/CustomPostType/Booking.php:679
+#: src/View/Booking.php:591 src/Wordpress/CustomPostType/Booking.php:679
 msgid "Submit booking"
 msgstr "Buchung abschicken"
 
-#: src/View/BookingCodes.php:181
-#: src/View/BookingCodes.php:292
+#: src/View/BookingCodes.php:181 src/View/BookingCodes.php:292
 msgid "No location configured for this timeframe"
 msgstr "Kein Standort für diesen Zeitraum konfiguriert"
 
-#: src/View/BookingCodes.php:188
-#: src/View/BookingCodes.php:299
-#: src/View/BookingCodes.php:404
-#: src/View/BookingCodes.php:431
+#: src/View/BookingCodes.php:188 src/View/BookingCodes.php:299
+#: src/View/BookingCodes.php:404 src/View/BookingCodes.php:431
 msgid "This timeframe has no booking codes. To generate booking codes you need to save the timeframe."
 msgstr "Dieser Zeitrahmen hat keine Buchungscodes. Um Buchungscodes zu generieren, muss der Zeitrahmen gespeichert werden."
 
-#: src/View/BookingCodes.php:286
-#: src/Wordpress/CustomPostType/Timeframe.php:866
+#: src/View/BookingCodes.php:286 src/Wordpress/CustomPostType/Timeframe.php:866
 msgid "Send booking codes automated by email"
 msgstr "Buchungscodes automatisch per E-Mail versenden"
 
@@ -2342,8 +2273,7 @@ msgstr "Buchungscodes konnten nicht abgerufen werden"
 msgid "Missing ID of timeframe post"
 msgstr "Fehlende ID des Zeitrahmens"
 
-#: src/View/BookingCodes.php:548
-#: src/View/BookingCodes.php:565
+#: src/View/BookingCodes.php:548 src/View/BookingCodes.php:565
 msgid "Error sending booking codes"
 msgstr "Fehler beim Senden von Buchungscodes"
 
@@ -2359,8 +2289,7 @@ msgstr "Buchungscodes per E-Mail versenden"
 msgid "No items found."
 msgstr "Keine Artikel gefunden."
 
-#: src/View/Calendar.php:251
-#: src/Wordpress/CustomPostType/Booking.php:264
+#: src/View/Calendar.php:251 src/Wordpress/CustomPostType/Booking.php:264
 #: src/Wordpress/CustomPostType/Booking.php:574
 #: src/Wordpress/CustomPostType/Item.php:122
 #: src/Wordpress/CustomPostType/Restriction.php:48
@@ -2371,8 +2300,7 @@ msgstr "Keine Artikel gefunden."
 msgid "Item"
 msgstr "Artikel"
 
-#: src/View/Calendar.php:252
-#: src/Wordpress/CustomPostType/Booking.php:265
+#: src/View/Calendar.php:252 src/Wordpress/CustomPostType/Booking.php:265
 #: src/Wordpress/CustomPostType/Booking.php:580
 #: src/Wordpress/CustomPostType/Location.php:149
 #: src/Wordpress/CustomPostType/Restriction.php:49
@@ -2384,8 +2312,7 @@ msgstr "Artikel"
 msgid "Location"
 msgstr "Standort"
 
-#: src/View/Dashboard.php:48
-#: src/View/Dashboard.php:94
+#: src/View/Dashboard.php:48 src/View/Dashboard.php:94
 msgid "at"
 msgstr "bei"
 
@@ -2445,19 +2372,16 @@ msgstr "Standortname"
 msgid "New location name"
 msgstr "Name des neuen Standorts"
 
-#: src/View/MassOperations.php:94
-#: src/View/Migration.php:98
+#: src/View/MassOperations.php:94 src/View/Migration.php:98
 msgid "migration in process .. please wait ..."
 msgstr "Migration wird durchgeführt … bitte warten ..."
 
-#: src/View/MassOperations.php:99
-#: src/View/Migration.php:57
+#: src/View/MassOperations.php:99 src/View/Migration.php:57
 #: src/View/Migration.php:103
 msgid "Migration finished"
 msgstr "Migration beendet"
 
-#: src/View/MassOperations.php:104
-#: src/View/Migration.php:108
+#: src/View/MassOperations.php:104 src/View/Migration.php:108
 msgid "Migration failed"
 msgstr "Migration fehlgeschlagen"
 
@@ -2703,14 +2627,13 @@ msgstr "Die Buchung soll auf den gesamten Tag / die gesamten Tage angewendet wer
 
 #: src/Wordpress/CustomPostType/Booking.php:593
 msgid "Set the start date and time of your booking. To book the entire day, set the start time to 00:00."
-msgstr ""
+msgstr "Setze das Startdatum und die Startzeit der Buchung. Setze die Zeit auf 00:00, um den gesamten Tag zu buchen."
 
 #: src/Wordpress/CustomPostType/Booking.php:611
 msgid "Set the end date and time of your booking. End times must be set one minute before the next full hour. For example, if you want your return slot to run from 7:00 pm (19:00) to 8:00 pm (20:00), enter 7:59 pm (19:59) as the end time. To book the entire day, set the end time to 11:59 pm (23:59)."
-msgstr ""
+msgstr "Setze das Enddatum und die Uhrzeit deiner Buchung. Das Ende der Buchung muss auf eine Minute vor der nächsten Stunde gesetzt werden. Wenn zum Beispiel die Rückgabe von 19:00 bis 20:00 erfolgen soll, gib 19:59 als Ende der Buchung an. Um den gesamten Tag zu buchen, setze das Ende der Buchung auf 23:59."
 
-#: src/Wordpress/CustomPostType/Booking.php:628
-#: templates/booking-single.php:59
+#: src/Wordpress/CustomPostType/Booking.php:628 templates/booking-single.php:59
 msgid "Booking Code"
 msgstr "Buchungscode"
 
@@ -2783,8 +2706,7 @@ msgid "Filter By Category "
 msgstr "Nach Kategorie filtern "
 
 #: src/Wordpress/CustomPostType/Item.php:121
-#: src/Wordpress/CustomPostType/Item.php:142
-#: templates/dashboard-index.php:33
+#: src/Wordpress/CustomPostType/Item.php:142 templates/dashboard-index.php:33
 msgid "Items"
 msgstr "Artikel"
 
@@ -2887,7 +2809,7 @@ msgstr "In API verstecken"
 
 #: src/Wordpress/CustomPostType/Item.php:294
 msgid "When this box is checked, the item will not appear in any of the Commons API shares or the GBFS API."
-msgstr ""
+msgstr "Wenn diese Option angewählt ist, wird dieser Artikel nicht in der Commons API oder der GBFS API angezeigt."
 
 #: src/Wordpress/CustomPostType/Item.php:311
 msgid "Item Meta-Data"
@@ -3050,8 +2972,7 @@ msgid "If enabled, the location email will receive a copy of all booking and can
 msgstr "Wenn die Option aktiviert ist, erhält der Standort eine Blindkopie aller Buchungs- und Stornierungsbenachrichtigungen."
 
 #: src/Wordpress/CustomPostType/Location.php:405
-#: templates/booking-single.php:86
-#: templates/location-single-meta.php:53
+#: templates/booking-single.php:86 templates/location-single-meta.php:53
 msgid "Pickup instructions"
 msgstr "Abhol-Hinweise"
 
@@ -3569,8 +3490,7 @@ msgstr "Vorfiltern nach Standort-Kategorien"
 msgid "select the categories that are used to prefilter the locations that are shown on the map - none for all locations"
 msgstr "wähle die Kategorie, nach der die auf der Karte angezeigten Standorte vorgefiltert werden sollen - leer lassen für alle Standorte"
 
-#: src/Wordpress/CustomPostType/Map.php:626
-#: templates/dashboard-index.php:55
+#: src/Wordpress/CustomPostType/Map.php:626 templates/dashboard-index.php:55
 msgid "Maps"
 msgstr "Karten"
 
@@ -3821,11 +3741,11 @@ msgstr "Ausgewählte Daten:"
 
 #: src/Wordpress/CustomPostType/Timeframe.php:518
 msgid "Multiple (by category)"
-msgstr ""
+msgstr "Mehrere (nach Kategorie)"
 
 #: src/Wordpress/CustomPostType/Timeframe.php:525
 msgid "Multiple"
-msgstr ""
+msgstr "Mehrere"
 
 #: src/Wordpress/CustomPostType/Timeframe.php:538
 #: src/Wordpress/CustomPostType/Timeframe.php:1277
@@ -4306,13 +4226,11 @@ msgstr "Du darfst nicht auf diese Buchung zugreifen."
 msgid "Login to your account"
 msgstr "Login zu deinem Nutzerkonto"
 
-#: templates/booking-single.php:45
-#: templates/timeframe-calendar.php:51
+#: templates/booking-single.php:45 templates/timeframe-calendar.php:51
 msgid "Pickup"
 msgstr "Abholung"
 
-#: templates/booking-single.php:49
-#: templates/timeframe-calendar.php:62
+#: templates/booking-single.php:49 templates/timeframe-calendar.php:62
 msgid "Return"
 msgstr "Rückgabe"
 
@@ -4320,8 +4238,7 @@ msgstr "Rückgabe"
 msgid "Location: "
 msgstr "Standort: "
 
-#: templates/booking-single.php:95
-#: templates/booking-single.php:103
+#: templates/booking-single.php:95 templates/booking-single.php:103
 msgid "Contact"
 msgstr "Kontakt"
 
@@ -4414,8 +4331,7 @@ msgid "No returns today"
 msgstr "Keine Rückgaben heute"
 
 #. translators: %1$s: wp_login_url, 1$s: wp_registration_url
-#: templates/item-single.php:44
-#: templates/location-single.php:49
+#: templates/item-single.php:44 templates/location-single.php:49
 #, php-format
 msgid "To be able to book, you must first <a href=\"%1$s\">login</a> or <a href=\"%2$s\">register</a>."
 msgstr "Um buchen zu können, musst du dich zuerst <a href=\"%1$s\">anmelden</a> oder <a href=\"%2$s\">registrieren</a>."
@@ -4450,13 +4366,11 @@ msgstr "Bitte <a href=\\\"%s\\\">melde dich an </a> , um deine Buchungen zu sehe
 msgid "No bookings available."
 msgstr "Keine Buchungen vorhanden."
 
-#: templates/shortcode-bookings.php:35
-#: templates/shortcode-bookings.php:71
+#: templates/shortcode-bookings.php:35 templates/shortcode-bookings.php:71
 msgid "Startdate"
 msgstr "Startdatum"
 
-#: templates/shortcode-bookings.php:42
-#: templates/shortcode-bookings.php:72
+#: templates/shortcode-bookings.php:42 templates/shortcode-bookings.php:72
 msgid "Enddate"
 msgstr "Enddatum"
 
