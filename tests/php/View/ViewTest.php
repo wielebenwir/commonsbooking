@@ -85,6 +85,12 @@ class ViewTest extends CustomPostTypeTest {
 		$this->assertStringContainsString( $defaultValue, $colorCSS );
 	}
 
+	public function testGetTemplateDataIgnoresInvalidLocation() {
+		set_query_var( 'cb-location', 'abc' );
+		$templateData = \CommonsBooking\View\Item::getTemplateData( get_post( $this->itemId ) );
+		$this->assertEquals( $this->locationId, $templateData['location']->ID );
+	}
+
 	protected function setUp(): void {
 		parent::setUp();
 		ClockMock::freeze( new \DateTime( self::CURRENT_DATE ) );
