@@ -11,7 +11,7 @@ use Exception;
  * The structure and contents of all the settings is controlled via the file OptionsArray.
  *
  * @phpstan-type OptionsTabValue string|int|float|bool|array<int|string, mixed>
- * @phpstan-type OptionsTabGroup array{id: string, title?: string, desc?: string, fields: array<int, array<string, OptionsTabValue>>}
+ * @phpstan-type OptionsTabGroup array{id: string, title?: string, desc?: string, before_row?: string, fields: array<int, array<string, OptionsTabValue>>}
  * @phpstan-type OptionsTabContent array{title: string, id: string, is_top_level?: bool, field_groups: array<string, OptionsTabGroup>}
  */
 class OptionsTab {
@@ -116,11 +116,13 @@ class OptionsTab {
 	public static function prependTitle( array $metabox_group ): array {
 
 		if ( isset( $metabox_group['title'] ) or isset( $metabox_group['desc'] ) ) {
-			$title = $metabox_group['title'] ?? '';
-			$desc  = $metabox_group['desc'] ?? '';
+			$title      = $metabox_group['title'] ?? '';
+			$desc       = $metabox_group['desc'] ?? '';
+			$before_row = $metabox_group['before_row'] ?? '';
 
 			$header_html = sprintf(
-				'<h4>%s</h4>%s',
+				'%s<h4>%s</h4>%s',
+				$before_row,
 				$title,
 				$desc
 			);
