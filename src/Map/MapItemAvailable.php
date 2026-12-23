@@ -76,7 +76,7 @@ class MapItemAvailable {
 					];
 				}
 
-				$calendarData = Calendar::getCalendarDataArray(
+				$calendarData = \CommonsBooking\Service\Calendar::getCalendarDataArray(
 					$item['id'],
 					$location_id,
 					$startDay->getFormattedDate( 'Y-m-d' ),
@@ -103,7 +103,7 @@ class MapItemAvailable {
 	 * - if the day is locked and partially booked, the status is set to "partially-booked"
 	 * - if neither of the above is true, the status is set to "available"
 	 *
-	 *  This logic should resemble the logic in the @see \CommonsBooking\View\Calendar::processSlot() method because
+	 *  This logic should resemble the logic in the @see \CommonsBooking\Service\Calendar::processSlot() method because
 	 *  otherwise days would be mapped differently throughout the plugin.
 	 *
 	 * @param array<string, mixed>                            $calendarData

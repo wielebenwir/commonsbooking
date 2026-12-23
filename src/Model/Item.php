@@ -200,7 +200,7 @@ class Item extends BookablePost {
 				$location->getBookableTimeframesByItem( $this->ID, true )
 			);
 		}
-		return \CommonsBooking\View\Calendar::getClosestBookableTimeFrameForToday( $timeframes );
+		return \CommonsBooking\Service\Calendar::getClosestBookableTimeFrameForToday( $timeframes );
 	}
 
 	/**
