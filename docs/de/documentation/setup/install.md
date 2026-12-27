@@ -50,3 +50,11 @@ cb_locations-Shortcode) nach Klick auf “Jetzt Buchen” keine gültige Seite
 angezeigt wird, müsst ihr einmal in den WordPress Einstellungen auf die Seite
 “Permalinks” gehen und dort auf speichern klicken.
 
+## Migration von CB1
+
+:::tip
+Seit 2.12.0 (Januar 2027)
+:::
+
+Die Migration von CB1 wurde abgelöst und ein manueller Migrationspfad dokumentiert, die bisher nur in deutsch verfügbare Dokumentation für CB1 (0.9) wurde abgelöst und wird ebenso nicht weiter unterstützt.
+Mehr Information findest du dazu im weiter bestehenden [Migrations-Pfad in der Doku](../setup/migration-from-cb1.md).

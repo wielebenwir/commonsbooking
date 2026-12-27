@@ -1,5 +1,7 @@
 # Informationen zur alten Version (0.9.x)
-
+:::warning Nicht mehr unterstützt
+Seit (Januar 2027) wird dieser Teil der Dokumentation nicht mehr unterstützt. Siehe [Migration von CB1](../setup/migration-from-cb1.md).
+:::
 ### Artikel
 
   * [Installation (Version 0.9.x)](./setup)

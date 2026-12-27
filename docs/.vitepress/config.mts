@@ -159,7 +159,6 @@ export function sidebarDocs_de(): DefaultTheme.SidebarItem[] {
           collapsed: true,
           items: [
         { text: 'Installieren', link: 'install' },
-        { text: 'Migration von CB1', link: 'migration-from-cb1' },
         { text: 'Theme', link: 'theme' },
         { text: 'Update-Info', link: 'update-news' }
           ]
@@ -260,19 +259,6 @@ export function sidebarDocs_de(): DefaultTheme.SidebarItem[] {
         { text: 'Übersicht über die Releases', link: 'release-overview' }
       ]
     },
-    {
-      text: 'Informationen zur alten Version 0.9', base: '/de/documentation/version-0-9/',
-        link: '/',
-        collapsed: true,
-      items: [
-        { text: 'Installation (Version 0.9.x)', link: 'setup' },
-        { text: 'Erste Schritte (Version 0.9.x)', link: 'first-steps' },
-        { text: 'Frontend-Einbindung (Version 0.9.x)', link: 'bookings-template-tags' },
-        { text: 'Login- und Registrierungsseiten anpassen (Version (0.9.x)', link: 'settings' },
-        { text: 'Widgets & Themes (Version 0.9.x)', link: 'widgets-themes' },
-        { text: 'Häufige Fragen (Version 0.9.x)', link: 'faq' }
-      ]
-    },
       { text: 'Häufige Fragen (FAQ)', link: '/de/documentation/faq/', items: [] },
   ]
 }
@@ -284,7 +270,6 @@ export function sidebarDocs_en(): DefaultTheme.SidebarItem[] {
           collapsed: true,
           items: [
               { text: 'Install', link: 'install' },
-              { text: 'Migration from version 0.9.x', link: 'migration-from-cb1' },
               { text: 'Choose a WordPress theme', link: 'theme' },
               { text: 'Update information', link: 'update-news' }
           ]
