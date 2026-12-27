@@ -68,7 +68,7 @@
     "ext-libxml": "*",
     "ext-dom": "*",
     "phpbench/phpbench": "^1.4",
-    "staabm/phpstan-todo-by": "^0.2.0"
+    "staabm/phpstan-todo-by": "^0.3.6"
   },
   "scripts": {
     "post-install-cmd": [

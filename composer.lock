@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "ddd99379178325925767ec20a0da9da7",
+    "content-hash": "d4b7f21d02c29efe6b6f7a725db6bed0",
     "packages": [
         {
             "name": "clue/stream-filter",
@@ -2408,16 +2408,16 @@
         },
         {
             "name": "composer/semver",
-            "version": "3.6.0",
+            "version": "3.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/composer/semver.git",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf"
+                "reference": "b3f93f75858c53e9f064d1eacc6a8a00949ea643"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/composer/semver/zipball/d92543b7ede9c4ec6b59853cefb061e39866d2cf",
-                "reference": "d92543b7ede9c4ec6b59853cefb061e39866d2cf",
+                "url": "https://api.github.com/repos/composer/semver/zipball/b3f93f75858c53e9f064d1eacc6a8a00949ea643",
+                "reference": "b3f93f75858c53e9f064d1eacc6a8a00949ea643",
                 "shasum": ""
             },
             "require": {
@@ -2469,7 +2469,7 @@
             "support": {
                 "irc": "ircs://irc.libera.chat:6697/composer",
                 "issues": "https://github.com/composer/semver/issues",
-                "source": "https://github.com/composer/semver/tree/3.6.0"
+                "source": "https://github.com/composer/semver/tree/3.6.2"
             },
             "funding": [
                 {
@@ -2481,7 +2481,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-29T09:13:34+00:00"
+            "time": "2026-12-15T21:34:37+00:00"
         },
         {
             "name": "dealerdirect/phpcodesniffer-composer-installer",
@@ -3877,11 +3877,11 @@
         },
         {
             "name": "phpstan/phpstan",
-            "version": "2.4.0",
+            "version": "2.4.1",
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/ea68c21b4f16a6969196a8c663dcf58e7bae5504",
-                "reference": "ea68c21b4f16a6969196a8c663dcf58e7bae5504",
+                "url": "https://api.github.com/repos/phpstan/phpstan/zipball/bbf7021779e4d878e07921175373886dc8464944",
+                "reference": "bbf7021779e4d878e07921175373886dc8464944",
                 "shasum": ""
             },
             "require": {
@@ -3937,7 +3937,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-04T09:27:29+00:00"
+            "time": "2026-12-21T22:18:31+00:00"
         },
         {
             "name": "phpunit/php-code-coverage",
@@ -5579,16 +5579,16 @@
         },
         {
             "name": "staabm/phpstan-todo-by",
-            "version": "0.2",
+            "version": "0.3.6",
             "source": {
                 "type": "git",
                 "url": "https://github.com/staabm/phpstan-todo-by.git",
-                "reference": "de149a2dcdc0bcb5f3ebc6f6c571bf50d74aea92"
+                "reference": "2a5311e1eb0e30c508331a4d30f0e3f239e3462b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/staabm/phpstan-todo-by/zipball/de149a2dcdc0bcb5f3ebc6f6c571bf50d74aea92",
-                "reference": "de149a2dcdc0bcb5f3ebc6f6c571bf50d74aea92",
+                "url": "https://api.github.com/repos/staabm/phpstan-todo-by/zipball/2a5311e1eb0e30c508331a4d30f0e3f239e3462b",
+                "reference": "2a5311e1eb0e30c508331a4d30f0e3f239e3462b",
                 "shasum": ""
             },
             "require": {
@@ -5598,13 +5598,13 @@
                 "ext-json": "*",
                 "nikolaposa/version": "^4.1",
                 "php": "^7.4 || ^8.0",
-                "phpstan/phpstan": "^1.10 || ^2.0"
+                "phpstan/phpstan": "^2.3"
             },
             "require-dev": {
-                "friendsofphp/php-cs-fixer": "^3.64",
-                "nikic/php-parser": "^4.0",
+                "friendsofphp/php-cs-fixer": "^3.95",
+                "nikic/php-parser": "^5.7",
                 "phpstan/extension-installer": "^1.4",
-                "phpstan/phpstan-deprecation-rules": "^1.2",
+                "phpstan/phpstan-deprecation-rules": "^2",
                 "phpunit/phpunit": "^9 || ^10.5",
                 "redaxo/php-cs-fixer-config": "^1.0"
             },
@@ -5635,7 +5635,7 @@
             ],
             "support": {
                 "issues": "https://github.com/staabm/phpstan-todo-by/issues",
-                "source": "https://github.com/staabm/phpstan-todo-by/tree/0.2"
+                "source": "https://github.com/staabm/phpstan-todo-by/tree/0.3.6"
             },
             "funding": [
                 {
@@ -5643,7 +5643,7 @@
                     "type": "github"
                 }
             ],
-            "time": "2024-11-11T08:11:22+00:00"
+            "time": "2026-12-22T13:06:09+00:00"
         },
         {
             "name": "symfony/console",
@@ -6676,5 +6676,5 @@
         "ext-libxml": "*",
         "ext-dom": "*"
     },
-    "plugin-api-version": "2.11.0"
+    "plugin-api-version": "2.9.0"
 }
