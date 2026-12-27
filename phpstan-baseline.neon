@@ -100,7 +100,7 @@ parameters:
 			message: '#^Access to an undefined property WP_Post\:\:\$locked\.$#'
 			identifier: property.notFound
 			count: 1
-			path: src/View/Calendar.php
+			path: src/Service/Calendar.php
 
 		-
 			message: '#^Action callback returns bool but should not return anything\.$#'
