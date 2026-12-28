@@ -164,6 +164,25 @@ class VehicleStatusRouteTest extends CB_REST_Route_UnitTestCase {
 		$this->assertSame( $inThreeDays->format( 'c' ), $data->vehicles[0]->available_until );
 	}
 
+	public function testAvailableUntil_activeRepair() {
+		$request        = new \WP_REST_Request( 'GET', $this->ENDPOINT );
+		$availableUntil = rest_do_request( $request )->get_data()->data->vehicles[0]->available_until;
+
+		// covers the whole booking range
+		$this->createRestriction(
+			\CommonsBooking\Model\Restriction::TYPE_REPAIR,
+			$this->locationId,
+			$this->itemId,
+			$this->start->getTimestamp(),
+			$this->end->getTimestamp()
+		);
+
+		$data = rest_do_request( $request )->get_data()->data;
+		$this->assertCount( 1, $data->vehicles );
+		$this->assertTrue( $data->vehicles[0]->is_disabled );
+		$this->assertSame( $availableUntil, $data->vehicles[0]->available_until );
+	}
+
 	public function testAvailableUntil_hourlyBooking() {
 		// delete our original timeframe so we don't have multiple vehicles
 		wp_delete_post( $this->timeframe, true );

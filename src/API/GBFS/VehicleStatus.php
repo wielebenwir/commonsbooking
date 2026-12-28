@@ -106,6 +106,8 @@ class VehicleStatus extends BaseRoute {
 			[ $item->ID ]
 		);
 		$itemCalendar->setIgnoreStartDayOffset( true );
+		// items in repair stay in the feed as disabled, so they need an end date as well
+		$itemCalendar->setIgnoreRestrictions( true );
 
 		$slotsInRange = array_filter(
 			$itemCalendar->getAvailabilitySlots(),
