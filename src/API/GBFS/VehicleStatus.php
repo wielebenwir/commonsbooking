@@ -119,7 +119,7 @@ class VehicleStatus extends BaseRoute {
 
 		$lastSlot = array_pop( $slotsInRange );
 
-		return ( new \DateTime( $lastSlot->end ) )->format( 'c' );
+		return self::formatSlotTime( $lastSlot->end );
 	}
 
 	protected static function getListName(): string {

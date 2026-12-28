@@ -111,6 +111,40 @@ class VehicleAvailabilityRouteTest extends CB_REST_Route_UnitTestCase {
 		$this->assertEquals( $endDT->format( 'c' ), $availabilities[0]->until );
 	}
 
+	/**
+	 * The times have to carry the offset of the WordPress timezone, also when daylight saving time changes.
+	 *
+	 * @dataProvider provideTimezoneOffsets
+	 *
+	 * @param string $day
+	 * @param string $offset
+	 */
+	public function testAvailabilityInWordpressTimezone( string $day, string $offset ) {
+		update_option( 'timezone_string', 'Europe/Berlin' );
+		ClockMock::freeze( new \DateTime( $day ) );
+		update_post_meta( $this->timeframe, \CommonsBooking\Model\Timeframe::REPETITION_START, strtotime( $day ) );
+		update_post_meta( $this->timeframe, \CommonsBooking\Model\Timeframe::REPETITION_END, strtotime( $day ) );
+		delete_post_meta( $this->timeframe, 'full-day', 'on' );
+		update_post_meta( $this->timeframe, 'grid', 0 );
+		update_post_meta( $this->timeframe, 'start-time', '05:00 PM' );
+		update_post_meta( $this->timeframe, 'end-time', '06:00 PM' );
+
+		$response       = rest_do_request( new \WP_REST_Request( 'GET', $this->ENDPOINT ) );
+		$data           = $response->get_data()->data;
+		$availabilities = $data->vehicles[0]->availabilities;
+
+		$this->assertCount( 1, $availabilities );
+		$this->assertSame( $day . 'T17:00:00' . $offset, $availabilities[0]->from );
+		$this->assertSame( $day . 'T17:59:59' . $offset, $availabilities[0]->until );
+	}
+
+	public function provideTimezoneOffsets(): array {
+		return [
+			'winter' => [ '2026-12-30', '+01:00' ],
+			'summer' => [ '2026-07-01', '+02:00' ],
+		];
+	}
+
 	public function testVehicleIDChanges() {
 		// test, that the vehicle ID rotates after each trip
 		$request  = new \WP_REST_Request( 'GET', $this->ENDPOINT );
