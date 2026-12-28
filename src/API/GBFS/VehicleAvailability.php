@@ -79,7 +79,13 @@ class VehicleAvailability extends BaseRoute {
 			}
 		}
 
-		return $slots;
+		return array_map(
+			fn( $slot ) => (object) [
+				'from' => self::formatSlotTime( $slot->from ),
+				'until' => self::formatSlotTime( $slot->until ),
+			],
+			$slots
+		);
 	}
 
 	protected static function getListName(): string {

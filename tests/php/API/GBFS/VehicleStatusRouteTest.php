@@ -164,6 +164,21 @@ class VehicleStatusRouteTest extends CB_REST_Route_UnitTestCase {
 		$this->assertSame( $inThreeDays->format( 'c' ), $data->vehicles[0]->available_until );
 	}
 
+	public function testAvailableUntil_wordpressTimezone() {
+		update_option( 'timezone_string', 'Europe/Berlin' );
+
+		$response = rest_do_request( new \WP_REST_Request( 'GET', $this->ENDPOINT ) );
+		$this->assertSame( 200, $response->get_status() );
+		$data = $response->get_data()->data;
+
+		// same end of day as in the base case, but in local time
+		$lastDay = ( new \DateTime( self::CURRENT_DATE ) )->modify( '+2 days' )->format( 'Y-m-d' );
+		$until   = new \DateTime( $lastDay . ' 23:59:59', new \DateTimeZone( 'Europe/Berlin' ) );
+
+		$this->assertCount( 1, $data->vehicles );
+		$this->assertSame( $until->format( 'c' ), $data->vehicles[0]->available_until );
+	}
+
 	public function testAvailableUntil_hourlyBooking() {
 		// delete our original timeframe so we don't have multiple vehicles
 		wp_delete_post( $this->timeframe, true );

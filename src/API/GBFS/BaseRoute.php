@@ -71,6 +71,23 @@ class BaseRoute extends \CommonsBooking\API\BaseRoute {
 	}
 
 	/**
+	 * Formats the start or end of an availability slot for the feed.
+	 *
+	 * Slots hold the local time but are marked as UTC, see {@see \CommonsBooking\Model\Calendar::getAvailabilitySlots()}.
+	 * This keeps the local time and replaces the offset with the one of the WordPress timezone.
+	 *
+	 * @param string $slotTime local time in ISO 8601 notation, the offset is ignored
+	 *
+	 * @return string in ISO 8601 notation
+	 * @throws Exception
+	 */
+	protected static function formatSlotTime( string $slotTime ): string {
+		$localTime = substr( $slotTime, 0, strlen( 'YYYY-MM-DDTHH:MM:SS' ) );
+
+		return ( new \DateTimeImmutable( $localTime, wp_timezone() ) )->format( 'c' );
+	}
+
+	/**
 	 * Overwrite this, if you don't iterate over stations but need the resulting items in a list with a different name
 	 *
 	 * @return string
