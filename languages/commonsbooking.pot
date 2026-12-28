@@ -2541,7 +2541,7 @@ msgid ""
 "<h1>Notice</h1><p>In this view, you as an admin can create or modify existing bookings. Please use it with caution. <br>\n"
 "\t\t\t\t<ul>\n"
 "                    <li>Click on the <strong>preview button on the right panel</strong> to view more booking details and to cancel the booking via the cancel button.</li>\n"
-"                    <li>Click on the <strong>Submit booking</strong> button at the end of the page to submit a new booking.</li>\n"
+"                    <li>To confirm a booking, set its status to <strong>Confirmed</strong> and save. For a new booking, you can also use <strong>Submit booking</strong> when available.</li>\n"
 "                </ul>\n"
 "\t\t\t\t<strong>Please note</strong>: Only a few basic checks against existing bookings are performed. Please be wary of overlapping bookings.\n"
 "                </p>\n"
@@ -2553,15 +2553,15 @@ msgid "Book full day"
 msgstr ""
 
 #: src/Wordpress/CustomPostType/Booking.php:589
-msgid "The booking should apply to the entire day(s)"
+msgid "Select this option to book each full day in the selected date range."
 msgstr ""
 
 #: src/Wordpress/CustomPostType/Booking.php:593
-msgid "Set the start date and time of your booking. To book the entire day, set the start time to 00:00."
+msgid "Set the start date and time of your booking."
 msgstr ""
 
 #: src/Wordpress/CustomPostType/Booking.php:611
-msgid "Set the end date and time of your booking. End times must be set one minute before the next full hour. For example, if you want your return slot to run from 7:00 pm (19:00) to 8:00 pm (20:00), enter 7:59 pm (19:59) as the end time. To book the entire day, set the end time to 11:59 pm (23:59)."
+msgid "Set the end date and time of your booking. End times must be set one minute before the next full hour. For example, if you want your return slot to run from 7:00 pm (19:00) to 8:00 pm (20:00), enter 7:59 pm (19:59) as the end time."
 msgstr ""
 
 #: src/Wordpress/CustomPostType/Booking.php:628
@@ -2581,7 +2581,7 @@ msgstr ""
 msgid ""
 "Here you must select the user for whom the booking is made.<br>\n"
 "                        If the booking was made by a user via frontend booking process, the user will be shown in this field.\n"
-"                        <br><strong>Notice:</strong>The user will receive a booking confirmation as soon as the booking is submitted."
+"                        <br><strong>Notice:</strong> The user will receive a booking confirmation when the booking is confirmed."
 msgstr ""
 
 #: src/Wordpress/CustomPostType/Booking.php:649

@@ -2678,7 +2678,7 @@ msgid ""
 "<h1>Notice</h1><p>In this view, you as an admin can create or modify existing bookings. Please use it with caution. <br>\n"
 "\t\t\t\t<ul>\n"
 "                    <li>Click on the <strong>preview button on the right panel</strong> to view more booking details and to cancel the booking via the cancel button.</li>\n"
-"                    <li>Click on the <strong>Submit booking</strong> button at the end of the page to submit a new booking.</li>\n"
+"                    <li>To confirm a booking, set its status to <strong>Confirmed</strong> and save. For a new booking, you can also use <strong>Submit booking</strong> when available.</li>\n"
 "                </ul>\n"
 "\t\t\t\t<strong>Please note</strong>: Only a few basic checks against existing bookings are performed. Please be wary of overlapping bookings.\n"
 "                </p>\n"
@@ -2687,7 +2687,7 @@ msgstr ""
 "<h1>Achtung</h1><p>In dieser Ansicht kannst du als Administrator*in Buchungen erstellen oder ändern. Bitte nutze die Möglichkeit mit Vorsicht.  <br>\r\n"
 "\t\t\t\t<ul>\r\n"
 "                    <li>Klicke auf den <strong>Vorschau Knopf auf der rechten Seite</strong>, um weitere Buchungsdetails zu sehen und die Buchung über die Schaltfläche „Stornieren“ zu stornieren.</li>\r\n"
-"                    <li>Klicke auf den <strong>Buchung abschicken</strong> Knopf am Ende der Seite um die Buchung zu bestätigen..</li>\r\n"
+"                    <li>Um eine Buchung zu bestätigen, setze den Status auf <strong>Bestätigt</strong> und speichere die Buchung. Bei einer neuen Buchung kannst du auch <strong>Buchung abschicken</strong> verwenden, wenn die Schaltfläche angezeigt wird.</li>\r\n"
 "                </ul>\r\n"
 "\t\t\t\t<strong>Bitte beachte:</strong>: Es werden nur grundlegende Überprüfungen gegen bestehende Buchungen durchgeführt. Bitte prüfe, ob es keine Buchungskonflikte mit anderen Buchungen gibt.\r\n"
 "                </p>\r\n"
@@ -2698,16 +2698,16 @@ msgid "Book full day"
 msgstr "Ganztägig buchen"
 
 #: src/Wordpress/CustomPostType/Booking.php:589
-msgid "The booking should apply to the entire day(s)"
-msgstr "Die Buchung soll auf den gesamten Tag / die gesamten Tage angewendet werden"
+msgid "Select this option to book each full day in the selected date range."
+msgstr "Wähle diese Option, um alle Tage im ausgewählten Zeitraum ganztägig zu buchen."
 
 #: src/Wordpress/CustomPostType/Booking.php:593
-msgid "Set the start date and time of your booking. To book the entire day, set the start time to 00:00."
-msgstr "Setze das Startdatum und die Startzeit der Buchung. Setze die Zeit auf 00:00, um den gesamten Tag zu buchen."
+msgid "Set the start date and time of your booking."
+msgstr "Setze das Startdatum und die Startzeit der Buchung."
 
 #: src/Wordpress/CustomPostType/Booking.php:611
-msgid "Set the end date and time of your booking. End times must be set one minute before the next full hour. For example, if you want your return slot to run from 7:00 pm (19:00) to 8:00 pm (20:00), enter 7:59 pm (19:59) as the end time. To book the entire day, set the end time to 11:59 pm (23:59)."
-msgstr "Setze das Enddatum und die Uhrzeit deiner Buchung. Das Ende der Buchung muss auf eine Minute vor der nächsten Stunde gesetzt werden. Wenn zum Beispiel die Rückgabe von 19:00 bis 20:00 erfolgen soll, gib 19:59 als Ende der Buchung an. Um den gesamten Tag zu buchen, setze das Ende der Buchung auf 23:59."
+msgid "Set the end date and time of your booking. End times must be set one minute before the next full hour. For example, if you want your return slot to run from 7:00 pm (19:00) to 8:00 pm (20:00), enter 7:59 pm (19:59) as the end time."
+msgstr "Setze das Enddatum und die Uhrzeit deiner Buchung. Das Ende der Buchung muss auf eine Minute vor der nächsten Stunde gesetzt werden. Wenn zum Beispiel die Rückgabe von 19:00 bis 20:00 erfolgen soll, gib 19:59 als Ende der Buchung an."
 
 #: src/Wordpress/CustomPostType/Booking.php:628
 #: templates/booking-single.php:59
@@ -2726,11 +2726,11 @@ msgstr "Buchende Person"
 msgid ""
 "Here you must select the user for whom the booking is made.<br>\n"
 "                        If the booking was made by a user via frontend booking process, the user will be shown in this field.\n"
-"                        <br><strong>Notice:</strong>The user will receive a booking confirmation as soon as the booking is submitted."
+"                        <br><strong>Notice:</strong> The user will receive a booking confirmation when the booking is confirmed."
 msgstr ""
 "Wähle hier den/die Benutzende/n aus, für den/die die Buchung vorgenommen wird.<br>\n"
 "                        Wenn die Buchung von einem/einer Nutzenden über den Frontend-Buchungsprozess vorgenommen wurde, wird der/die Nutzende in diesem Feld angezeigt.\n"
-"                        <br><strong>Hinweis: </strong>Der/die Nutzende erhält eine Buchungsbestätigung, sobald die Buchung abgeschickt wurde."
+"                        <br><strong>Hinweis: </strong>Der/die Nutzende erhält eine Buchungsbestätigung, sobald die Buchung bestätigt ist."
 
 #: src/Wordpress/CustomPostType/Booking.php:649
 msgid "Admin Booking User"
