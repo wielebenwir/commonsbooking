@@ -559,7 +559,7 @@ class Booking extends Timeframe {
 						'<h1>Notice</h1><p>In this view, you as an admin can create or modify existing bookings. Please use it with caution. <br>
 				<ul>
                     <li>Click on the <strong>preview button on the right panel</strong> to view more booking details and to cancel the booking via the cancel button.</li>
-                    <li>Click on the <strong>Submit booking</strong> button at the end of the page to submit a new booking.</li>
+                    <li>To confirm a booking, set its status to <strong>Confirmed</strong> and save. For a new booking, you can also use <strong>Submit booking</strong> when available.</li>
                 </ul>
 				<strong>Please note</strong>: Only a few basic checks against existing bookings are performed. Please be wary of overlapping bookings.
                 </p>
@@ -586,11 +586,11 @@ class Booking extends Timeframe {
 				'name'    => esc_html__( 'Book full day', 'commonsbooking' ),
 				'id'      => 'full-day',
 				'type'    => 'checkbox',
-				'desc'    => esc_html__( 'The booking should apply to the entire day(s)', 'commonsbooking' ),
+				'desc'    => esc_html__( 'Select this option to book each full day in the selected date range.', 'commonsbooking' ),
 			),
 			array(
 				'name'        => esc_html__( 'Start date', 'commonsbooking' ),
-				'desc'        => '<br>' . esc_html__( 'Set the start date and time of your booking. To book the entire day, set the start time to 00:00.', 'commonsbooking' ),
+				'desc'        => '<br>' . esc_html__( 'Set the start date and time of your booking.', 'commonsbooking' ),
 				'id'          => \CommonsBooking\Model\Timeframe::REPETITION_START,
 				'type'        => 'text_datetime_timestamp',
 				'time_format' => get_option( 'time_format' ),
@@ -608,7 +608,7 @@ class Booking extends Timeframe {
 			),
 			array(
 				'name'        => esc_html__( 'End date', 'commonsbooking' ),
-				'desc'        => '<br>' . esc_html__( 'Set the end date and time of your booking. End times must be set one minute before the next full hour. For example, if you want your return slot to run from 7:00 pm (19:00) to 8:00 pm (20:00), enter 7:59 pm (19:59) as the end time. To book the entire day, set the end time to 11:59 pm (23:59).', 'commonsbooking' ),
+				'desc'        => '<br>' . esc_html__( 'Set the end date and time of your booking. End times must be set one minute before the next full hour. For example, if you want your return slot to run from 7:00 pm (19:00) to 8:00 pm (20:00), enter 7:59 pm (19:59) as the end time.', 'commonsbooking' ),
 				'id'          => \CommonsBooking\Model\Timeframe::REPETITION_END,
 				'type'        => 'text_datetime_timestamp',
 				'time_format' => get_option( 'time_format' ),
@@ -640,7 +640,7 @@ class Booking extends Timeframe {
 					__(
 						'Here you must select the user for whom the booking is made.<br>
                         If the booking was made by a user via frontend booking process, the user will be shown in this field.
-                        <br><strong>Notice:</strong>The user will receive a booking confirmation as soon as the booking is submitted.',
+                        <br><strong>Notice:</strong> The user will receive a booking confirmation when the booking is confirmed.',
 						'commonsbooking'
 					)
 				),
